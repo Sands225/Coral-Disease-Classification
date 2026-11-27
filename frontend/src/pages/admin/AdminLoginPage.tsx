@@ -1,0 +1,119 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ArrowRight, Droplet, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react'
+import { getMe, login } from '../../lib/api'
+import { setToken } from '../../lib/auth'
+
+export default function AdminLoginPage() {
+  const navigate = useNavigate()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPass, setShowPass] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setLoading(true)
+    try {
+      const res = await login(email, password)
+      setToken(res.access_token)
+      const me = await getMe()
+      if (me.role !== 'admin') {
+        setError('Akun ini bukan Admin Desa. Gunakan halaman masuk anggota.')
+        return
+      }
+      navigate('/admin/dashboard')
+    } catch {
+      setError('Email atau kata sandi admin tidak valid.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-coral-primary via-[#0A627C] to-coral-primary-dark flex flex-col items-center justify-center p-6">
+      <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8">
+        <div className="flex flex-col items-center text-center mb-6">
+          <div className="w-12 h-12 rounded-2xl bg-sky-50 text-coral-primary flex items-center justify-center mb-3">
+            <Droplet className="w-6 h-6" />
+          </div>
+          <div className="text-lg font-extrabold text-coral-primary">Coral BHD</div>
+          <span className="mt-1 inline-block text-[11px] font-bold tracking-wider uppercase bg-sky-50 text-coral-primary px-3 py-1 rounded-full">
+            Admin Desa Sangsit
+          </span>
+          <h1 className="text-2xl font-extrabold text-slate-800 mt-4">Masuk Admin</h1>
+          <p className="text-xs italic text-slate-500 mt-1">
+            Sistem Pemantauan Terumbu Karang Desa Sangsit
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">Email</label>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@sangsit.id"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-coral-primary"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-bold text-slate-700">Kata Sandi</label>
+              <span className="text-xs text-coral-primary cursor-pointer">Lupa kata sandi?</span>
+            </div>
+            <div className="relative">
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              <input
+                type={showPass ? 'text' : 'password'}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Masukkan kata sandi"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-coral-primary"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPass(!showPass)}
+                className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+              >
+                {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          {error && (
+            <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-red-700">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 rounded-xl bg-coral-primary hover:bg-coral-primary-dark text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition disabled:opacity-60"
+          >
+            {loading ? 'Memproses...' : 'Masuk'} <ArrowRight className="w-4 h-4" />
+          </button>
+        </form>
+
+        <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-400">
+          <ShieldCheck className="w-4 h-4 text-coral-primary" />
+          AKSES TERENKRIPSI • POKMASWAS SANGSIT
+        </div>
+      </div>
+
+      <p className="text-xs text-white/75 mt-5">
+        Hak Akses Sistem Konservasi Terumbu Karang Buleleng
+      </p>
+    </div>
+  )
+}

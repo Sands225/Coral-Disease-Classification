@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: coral-bhd-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./backend/models:/app/models
+      - coral_db:/app
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key-change-in-production}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///./coral_bhd.db}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@sangsit.id}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-AdminSangsit2024!}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173}
+      - MODEL_PATH=models/best.pt
+      - MODEL_VERSION=yolo11n-v1
+      - UPLOAD_DIR=uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - coral-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: coral-bhd-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - coral-network
+
+networks:
+  coral-network:
+    driver: bridge
+
+volumes:
+  coral_db:
