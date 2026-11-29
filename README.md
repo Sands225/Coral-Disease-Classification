@@ -1,4 +1,4 @@
-# Coral BHD — Bleaching, Healthy, Dead
+# Coral BHD — Bleached, Healthy, Dead
 
 > **Sistem Cerdas Deteksi Dini Kondisi Terumbu Karang**  
 > Dikembangkan untuk **Pokmaswas Mina Sari Segara**, Desa Sangsit, Kec. Sawan, Kabupaten Buleleng, Bali.
@@ -23,7 +23,7 @@ Aplikasi ini merupakan **alat bantu skrining awal** berbasis kecerdasan buatan (
 
 ## 📋 Tentang Project
 
-**Coral BHD (Bleaching, Healthy, Dead)** adalah aplikasi web full-stack terintegrasi model *deep learning* untuk mendeteksi dan memantau kondisi kesehatan terumbu karang secara dini.
+**Coral BHD (Bleached, Healthy, Dead)** adalah aplikasi web full-stack terintegrasi model *deep learning* untuk mendeteksi dan memantau kondisi kesehatan terumbu karang secara dini.
 
 Aplikasi menyediakan dua antarmuka terpisah sesuai kebutuhan pengguna:
 1. **Antarmuka Pemantau Lapangan (`user`)** — desain *mobile-first* (lebar maks `430px`) untuk anggota Pokmaswas mengambil/mengunggah foto karang bawah air, mencatat koordinat GPS, melihat hasil deteksi *bounding box* secara instan, dan menyimpan riwayat pemantauan.
