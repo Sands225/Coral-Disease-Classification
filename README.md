@@ -1,36 +1,113 @@
 # Coral BHD — Buleleng Health Detection
 
 > **Sistem Cerdas Deteksi Dini Kondisi Terumbu Karang**  
-> Pokmaswas Mina Sari Segara · Desa Sangsit, Kec. Sawan, Buleleng, Bali
+> Dikembangkan untuk **Pokmaswas Mina Sari Segara**, Desa Sangsit, Kec. Sawan, Kabupaten Buleleng, Bali.
+
+---
+
+## 👥 Tim Pengembang (Kelompok Sistem Cerdas A)
+
+| No | Nama Lengkap | NIM |
+|----|--------------|-----|
+| 1 | I Gusti Bagus Narendratanaya Wiweka | 2405551007 |
+| 2 | Kadek Satya Adi Wiryatama | 2405551013 |
+| 3 | I Made Sandika Wijaya | 2405551082 |
 
 ---
 
 ## ⚠️ Disclaimer
 
-Sistem ini adalah **alat bantu skrining awal**, bukan pengganti penilaian ahli kelautan. Hasil deteksi AI harus divalidasi oleh tenaga ahli sebelum digunakan sebagai dasar pengambilan keputusan konservasi.
+Aplikasi ini merupakan **alat bantu skrining awal** berbasis kecerdasan buatan (*Artificial Intelligence*) untuk membantu pemantauan kondisi terumbu karang di lapangan, **bukan pengganti penilaian ahli kelautan**. Setiap hasil deteksi perlu divalidasi oleh tenaga ahli sebelum dijadikan dasar keputusan konservasi atau restorasi.
 
 ---
 
-## 📋 Deskripsi
+## 📋 Tentang Project
 
-Coral BHD adalah aplikasi web deteksi kondisi terumbu karang berbasis AI yang dirancang khusus untuk anggota Pokmaswas Mina Sari Segara. Sistem ini menggunakan model YOLOv11n yang dilatih pada dataset karang untuk mendeteksi tiga kondisi:
+**Coral BHD (Buleleng Health Detection)** adalah aplikasi web full-stack terintegrasi model *deep learning* untuk mendeteksi dan memantau kondisi kesehatan terumbu karang secara dini.
 
-| Kondisi | Kode | Warna |
-|---------|------|-------|
-| Sehat | HC (Healthy Coral) | 🟢 Hijau |
-| Memutih | BC (Bleached Coral) | 🟡 Oranye |
-| Mati | DC (Dead Coral) | 🔴 Merah |
+Aplikasi menyediakan dua antarmuka terpisah sesuai kebutuhan pengguna:
+1. **Antarmuka Pemantau Lapangan (`user`)** — desain *mobile-first* (lebar maks `430px`) untuk anggota Pokmaswas mengambil/mengunggah foto karang bawah air, mencatat koordinat GPS, melihat hasil deteksi *bounding box* secara instan, dan menyimpan riwayat pemantauan.
+2. **Dashboard Admin Desa (`admin`)** — desain desktop untuk Admin Desa / Pokmaswas melihat ringkasan statistik, memfilter seluruh unggahan berdasarkan kondisi/lokasi/pencarian, meninjau detail deteksi per foto, mencetak laporan, menghapus data, serta mengekspor laporan ke CSV.
+
+### Kelas Kondisi Karang
+
+| Kondisi | Kode | Label Model | Indikator Warna |
+|---------|------|-------------|-----------------|
+| **Sehat** | `HC` | `Healthy Coral` | 🟢 Hijau |
+| **Memutih** | `BC` | `Bleached Coral` | 🟡 Oranye / Kuning |
+| **Mati** | `DC` | `Dead Coral` | 🔴 Merah |
 
 ---
 
-## 🏗️ Arsitektur
+## 🤖 Model AI & Catatan Teknis
 
-```
-coral-bhd/
-├─ backend/          FastAPI + SQLAlchemy + YOLOv11n
-├─ frontend/         React + Vite + TypeScript + Tailwind
-├─ docs/             Dokumentasi teknis
-│  └─ MODEL_NOTES.md Catatan arsitektur model AI
+- **Arsitektur**: **YOLOv11n** (*Object Detection*, Ultralytics YOLO11 nano)
+- **Framework**: PyTorch (`ultralytics`)
+- **Dataset**: Roboflow — [Marjan Detection v7](https://universe.roboflow.com/maha-bil6y/marjan-detection/dataset/7) (10.285 gambar setelah augmentasi)
+- **Input Inferensi**: `640 × 640` px (berjalan di CPU, dimuat sekali saat startup melalui FastAPI `lifespan`)
+- **Output**: Daftar *bounding box* (`x1, y1, x2, y2`), `confidence`, dan kelas per koloni terdeteksi.
+- Detail riset model dapat dibaca di [docs/MODEL_NOTES.md](docs/MODEL_NOTES.md).
+
+### Menyiapkan Bobot Model (`best.pt`)
+
+File bobot model (`.pt`) **tidak disertakan di repository**. Sebelum menjalankan fitur analisis gambar:
+1. Latih model menggunakan notebook `[Sistem_Cerdas]_Coral_Disease_Detection.ipynb` atau gunakan bobot `best.pt` hasil training tim.
+2. Letakkan file bobot tersebut di:
+   ```text
+   backend/models/best.pt
+   ```
+   *(Server tetap bisa menyala tanpa `best.pt`, namun endpoint analisis akan mengembalikan status `503` hingga bobot tersedia.)*
+
+---
+
+## 🛠️ Arsitektur & Tech Stack
+
+| Lapisan | Teknologi |
+|---------|-----------|
+| **Frontend** | React 18, Vite 6, TypeScript, Tailwind CSS |
+| **State & Routing** | TanStack Query v5, React Router v6, Axios, Lucide Icons |
+| **Backend** | Python 3.11+, FastAPI, Pydantic v2, Uvicorn |
+| **Database & ORM** | SQLAlchemy 2.0, Alembic (SQLite untuk dev, siap migrasi ke PostgreSQL) |
+| **Autentikasi & Keamanan** | JWT (`python-jose`), Bcrypt (`passlib`), Rate Limiting (`slowapi`), validasi *magic bytes* file upload |
+| **AI / ML Inference** | Ultralytics YOLOv11n, PyTorch, Pillow |
+| **Infrastruktur** | Docker, Docker Compose, Nginx |
+
+### Struktur Direktori
+
+```text
+Coral-Disease-Classification/
+├─ backend/
+│  ├─ alembic/                # Migrasi database Alembic
+│  ├─ app/
+│  │  ├─ api/                 # Endpoint router (auth, uploads, admin, health)
+│  │  ├─ core/                # Config env, JWT security, role dependencies
+│  │  ├─ db/                  # Engine & session SQLAlchemy
+│  │  ├─ models/              # Model ORM (User, Upload, Prediction)
+│  │  ├─ schemas/             # Skema validasi Pydantic v2
+│  │  ├─ services/            # CoralClassifier, StorageService, cleanup, code generator
+│  │  ├─ main.py              # Entry point FastAPI + lifespan model loader
+│  │  └─ seed_admin.py        # Script pembuatan akun admin awal
+│  ├─ models/                 # Tempat menaruh file bobot best.pt
+│  ├─ uploads/                # Penyimpanan gambar terproteksi (non-publik)
+│  ├─ tests/                  # Automated tests (pytest)
+│  ├─ Dockerfile
+│  └─ requirements.txt
+├─ frontend/
+│  ├─ src/
+│  │  ├─ components/          # BoundingBoxOverlay, ClassBadge, LoadingSkeleton
+│  │  ├─ hooks/               # Custom hooks (useAuth)
+│  │  ├─ lib/                 # Axios client, auth helper, TypeScript types
+│  │  ├─ pages/
+│  │  │  ├─ user/             # Splash, Login, Register, Upload, Result, History
+│  │  │  └─ admin/            # AdminLogin, AdminDashboard, AdminDetail
+│  │  ├─ routes/              # ProtectedRoute (role guard)
+│  │  ├─ App.tsx
+│  │  └─ main.tsx
+│  ├─ Dockerfile
+│  ├─ nginx.conf
+│  └─ package.json
+├─ docs/
+│  └─ MODEL_NOTES.md
 ├─ docker-compose.yml
 ├─ .env.example
 └─ README.md
@@ -38,241 +115,135 @@ coral-bhd/
 
 ---
 
-## 🤖 Model AI
+## 📦 Persyaratan Sistem
 
-Model yang digunakan: **YOLOv11n** (Ultralytics YOLO11 nano)  
-- Dilatih pada dataset Roboflow [Marjan Detection v7](https://universe.roboflow.com/maha-bil6y/marjan-detection/dataset/7)
-- Input: 640×640 px
-- 3 kelas deteksi
+Untuk menjalankan secara lokal (tanpa Docker):
+- **Python**: versi `3.11` atau lebih baru
+- **Node.js**: versi `20` atau lebih baru (beserta `npm`)
+- **Git**
 
-> 📖 Lihat [docs/MODEL_NOTES.md](docs/MODEL_NOTES.md) untuk detail arsitektur model.
-
-### Menyiapkan File Bobot
-
-**File bobot tidak disertakan dalam repository** karena ukurannya besar. Anda perlu:
-
-1. **Latih model sendiri** menggunakan notebook Google Colab yang ada di repo
-2. **Download dari tim** (hubungi I Made Sandika Wijaya - 2405551082)
-
-Setelah mendapatkan file `best.pt`, taruh di:
-```
-backend/models/best.pt
-```
+Untuk menjalankan menggunakan container:
+- **Docker** & **Docker Compose**
 
 ---
 
-## 🚀 Cara Menjalankan (Development)
+## 🚀 Cara Menjalankan Project
 
-### Prasyarat
+### 1. Siapkan Environment Variables
 
-- Python 3.11+
-- Node.js 20+
-- pip dan npm
+Salin `.env.example` menjadi `.env` di root proyek:
 
-### 1. Clone & Siapkan Environment
-
-```bash
-git clone <repo-url>
-cd coral-bhd
-
-# Salin file env
-cp .env.example .env
-# Edit .env sesuai kebutuhan (terutama SECRET_KEY!)
+```powershell
+Copy-Item .env.example .env
 ```
 
-### 2. Backend Setup
+Pastikan variabel berikut disesuaikan bila perlu:
+- `SECRET_KEY`: string acak minimal 32 karakter untuk JWT.
+- `ADMIN_EMAIL` & `ADMIN_PASSWORD`: kredensial admin awal untuk script seeding.
+- `CORS_ORIGINS`: format JSON array, misal `["http://localhost:5173","http://localhost:3000"]`.
 
-```bash
+---
+
+### Opsi A — Menjalankan Lokal (Development)
+
+#### 1. Jalankan Backend (FastAPI)
+
+```powershell
 cd backend
 
-# Buat virtual environment
+# Buat dan aktifkan virtual environment
 python -m venv venv
-
-# Aktifkan (Windows)
-venv\Scripts\activate
-# Aktifkan (Linux/Mac)
-source venv/bin/activate
+.\venv\Scripts\Activate.ps1
 
 # Install dependencies
 pip install -r requirements.txt
 
-# Siapkan file bobot model
-# → Taruh best.pt di backend/models/best.pt
-
-# Inisialisasi database
+# Jalankan migrasi database
 alembic upgrade head
 
-# Buat akun admin pertama
+# Buat akun admin awal
 python -m app.seed_admin
 
-# Jalankan backend
-uvicorn app.main:app --reload --port 8000
+# Jalankan server backend
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Backend berjalan di: http://localhost:8000  
-API Docs: http://localhost:8000/docs
+- Backend berjalan di: `http://localhost:8000`
+- Dokumentasi interaktif (Swagger): `http://localhost:8000/docs`
 
-### 3. Frontend Setup
+#### 2. Jalankan Frontend (React + Vite)
 
-```bash
+Buka terminal baru:
+
+```powershell
 cd frontend
 
 # Install dependencies
 npm install
 
-# Jalankan frontend
+# Jalankan development server
 npm run dev
 ```
 
-Frontend berjalan di: http://localhost:5173
+- Frontend berjalan di: `http://localhost:5173`
 
 ---
 
-## 🐳 Cara Menjalankan (Docker Compose)
+### Opsi B — Menjalankan dengan Docker Compose
 
-```bash
-# Pastikan best.pt sudah ada di backend/models/best.pt
-# Salin dan edit .env
-cp .env.example .env
+Pastikan file `backend/models/best.pt` dan `.env` sudah siap, lalu jalankan dari root proyek:
 
-# Jalankan semua service
-docker compose up --build
+```powershell
+docker compose up --build -d
 
-# Buat admin user (jalankan sekali)
+# Jalankan seeding admin (cukup sekali saat pertama kali setup)
 docker compose exec backend python -m app.seed_admin
 ```
 
 | Service | URL |
 |---------|-----|
-| Frontend | http://localhost:5173 |
-| Backend API | http://localhost:8000 |
-| API Docs | http://localhost:8000/docs |
+| Frontend | `http://localhost:5173` |
+| Backend API | `http://localhost:8000` |
+| Swagger Docs | `http://localhost:8000/docs` |
 
 ---
 
-## 👤 Peran & Akses
+## 🧪 Menjalankan Pengujian (Tests)
 
-### User (Anggota/Pemantau Lapangan)
-- Daftar akun sendiri
-- Upload foto karang untuk dianalisis
-- Lihat hasil deteksi dengan overlay bounding box
-- Simpan hasil ke riwayat
-- Lihat riwayat deteksi sendiri
-- UI mobile-first (max 430px)
-
-### Admin (Admin Desa/Pokmaswas)
-- Login terpisah di `/admin/login`
-- Dashboard ringkasan statistik
-- Lihat semua upload dari semua user
-- Filter dan pencarian data
-- Hapus data
-- Export data ke CSV
-- UI desktop dashboard
-
----
-
-## 🔌 API Endpoints
-
-Base URL: `http://localhost:8000/api/v1`
-
-### Autentikasi
-| Method | Endpoint | Deskripsi |
-|--------|----------|-----------|
-| POST | `/auth/register` | Daftar akun baru (role=user) |
-| POST | `/auth/login` | Login, return JWT token |
-| GET | `/auth/me` | Info user saat ini |
-
-### Upload & Analisis
-| Method | Endpoint | Deskripsi |
-|--------|----------|-----------|
-| POST | `/uploads/analyze` | Upload foto + jalankan analisis AI |
-| PATCH | `/uploads/{id}/save` | Simpan draft ke saved |
-| GET | `/uploads/me` | Riwayat upload user |
-| GET | `/uploads/{id}` | Detail upload |
-| GET | `/uploads/{id}/image` | Serve gambar |
-
-### Admin
-| Method | Endpoint | Deskripsi |
-|--------|----------|-----------|
-| GET | `/admin/summary` | Statistik agregat |
-| GET | `/admin/uploads` | Semua uploads (filter+sort+paginasi) |
-| GET | `/admin/uploads/{id}` | Detail upload |
-| DELETE | `/admin/uploads/{id}` | Hapus upload |
-| GET | `/admin/export.csv` | Export semua data |
-| GET | `/health` | Health check |
-
----
-
-## 🧪 Menjalankan Tests
-
-```bash
+```powershell
 cd backend
-
-# Aktifkan virtual environment
-venv\Scripts\activate  # Windows
-
-# Jalankan tests
+.\venv\Scripts\Activate.ps1
 pytest tests/ -v
-
-# Dengan coverage
-pytest tests/ -v --cov=app
 ```
 
 ---
 
-## 🔒 Keamanan
+## 🔌 Ringkasan API Endpoints (`/api/v1`)
 
-- Password di-hash menggunakan bcrypt
-- JWT token dengan expiry 24 jam
-- Rate limiting pada endpoint login (5 request/menit per IP)
-- Validasi magic bytes untuk file upload (JPEG, PNG, WebP)
-- Maksimum ukuran file: 10 MB
-- CORS hanya dari origin frontend yang dikonfigurasi
-- File gambar tidak dapat diakses publik (hanya melalui endpoint terautentikasi)
-- Route guard di frontend dan dependency check di backend
-
----
-
-## 📁 Struktur Database
-
-```sql
--- Tabel users
-users: id, full_name, email, password_hash, role, created_at
-
--- Tabel uploads
-uploads: id, code (BHD-001), user_id, image_path, original_filename,
-         file_size, width, height, latitude, longitude, location_name,
-         site_name, depth_m, captured_at, status, created_at
-
--- Tabel predictions
-predictions: id, upload_id, model_version, predicted_class,
-             confidence, prob_bleaching, prob_dead, prob_healthy,
-             detection_count, inference_ms, raw_output, created_at
-```
+| Kategori | Method | Endpoint | Akses | Deskripsi |
+|----------|--------|----------|-------|-----------|
+| **Auth** | `POST` | `/auth/register` | Publik | Pendaftaran akun baru (role `user`) |
+| **Auth** | `POST` | `/auth/login` | Publik | Login dan mendapatkan JWT token *(rate limit 5/menit)* |
+| **Auth** | `GET` | `/auth/me` | Login | Profil pengguna yang sedang aktif |
+| **Upload** | `POST` | `/uploads/analyze` | Login | Unggah foto + jalankan inferensi YOLO (status awal `draft`) |
+| **Upload** | `PATCH` | `/uploads/{id}/save` | Pemilik | Simpan hasil deteksi dari `draft` ke `saved` |
+| **Upload** | `GET` | `/uploads/me` | Login | Riwayat unggahan milik user (paginasi) |
+| **Upload** | `GET` | `/uploads/{id}` | Pemilik / Admin | Detail unggahan dan hasil deteksi |
+| **Upload** | `GET` | `/uploads/{id}/image` | Pemilik / Admin | Akses file gambar terproteksi |
+| **Admin** | `GET` | `/admin/summary` | Admin | Statistik agregat (total & jumlah per kelas) |
+| **Admin** | `GET` | `/admin/uploads` | Admin | Daftar seluruh unggahan (filter, cari, sort, paginasi) |
+| **Admin** | `GET` | `/admin/uploads/{id}` | Admin | Detail lengkap unggahan |
+| **Admin** | `DELETE` | `/admin/uploads/{id}` | Admin | Hapus data unggahan beserta file gambar |
+| **Admin** | `GET` | `/admin/export.csv` | Admin | Unduh laporan CSV seluruh data |
+| **System** | `GET` | `/health` | Publik | Status server & ketersediaan model AI |
 
 ---
 
-## 🛠️ Tech Stack
+## 🔒 Fitur Keamanan
 
-| Komponen | Teknologi |
-|----------|-----------|
-| Backend | Python 3.11, FastAPI, SQLAlchemy, Alembic |
-| Auth | JWT (python-jose), bcrypt (passlib) |
-| Database | SQLite (dev) / PostgreSQL (prod) |
-| Model AI | YOLOv11n (Ultralytics), PyTorch |
-| Frontend | React 18, Vite, TypeScript |
-| Styling | Tailwind CSS |
-| State | TanStack Query, React Router |
-| HTTP | Axios |
-| Containerization | Docker, Docker Compose |
-
----
-
-## 🌊 Tentang Pokmaswas Mina Sari Segara
-
-Kelompok Masyarakat Pengawas (Pokmaswas) Mina Sari Segara adalah komunitas nelayan dan pemantau laut di Desa Sangsit, Kecamatan Sawan, Kabupaten Buleleng, Bali yang aktif dalam pelestarian terumbu karang pesisir.
-
----
-
-*Dibuat untuk Mata Kuliah Sistem Cerdas A — Universitas Udayana*  
-*2026*
+- Password di-hash menggunakan **bcrypt** (`passlib`).
+- Autentikasi berbasis **JWT** dengan masa berlaku 24 jam.
+- **Rate limiting** pada endpoint login (`5/minute` per IP).
+- Validasi upload memeriksa **ekstensi, ukuran maksimal 10 MB, dan *magic bytes*** (JPEG, PNG, WebP).
+- Gambar disimpan di direktori lokal terproteksi dan hanya dapat diakses melalui endpoint berotorisasi.
+- CORS dibatasi hanya untuk origin frontend yang dikonfigurasi di `.env`.
