@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Download, Droplet, LogOut, Search, Upload as UploadIcon } from 'lucide-react'
 import { getAdminSummary, getAdminUploads, getExportUrl, getImageUrl } from '../../lib/api'
+import { formatDateWITA } from '../../lib/date'
 import { useAuth } from '../../hooks/useAuth'
 import ClassBadge from '../../components/ClassBadge'
 import LoadingSkeleton from '../../components/LoadingSkeleton'
@@ -211,11 +212,7 @@ export default function AdminDashboard() {
                     {item.site_name || item.location_name || 'Desa Sangsit'}
                   </div>
                   <div className="text-[11px] text-slate-400 mt-0.5">
-                    {new Date(item.created_at).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
+                    {formatDateWITA(item.created_at)}
                   </div>
                   <div className="mt-auto pt-3 flex items-center justify-between border-t border-slate-100">
                     <span className="text-xs font-bold text-coral-primary">

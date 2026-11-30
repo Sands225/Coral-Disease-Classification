@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Plus, Upload as UploadIcon } from 'lucide-react'
 import { getImageUrl, getMyUploads } from '../../lib/api'
+import { formatDateWITA } from '../../lib/date'
 import ClassBadge from '../../components/ClassBadge'
 import LoadingSkeleton from '../../components/LoadingSkeleton'
 
@@ -76,7 +77,7 @@ export default function HistoryPage() {
                     {item.site_name || item.location_name || 'Desa Sangsit'}
                   </p>
                   <div className="flex items-center justify-between mt-1 text-[11px] text-slate-400">
-                    <span>{new Date(item.created_at).toLocaleDateString('id-ID')}</span>
+                    <span>{formatDateWITA(item.created_at)}</span>
                     {item.prediction && (
                       <span className="font-semibold text-coral-primary">
                         Akurasi {(item.prediction.confidence * 100).toFixed(0)}%

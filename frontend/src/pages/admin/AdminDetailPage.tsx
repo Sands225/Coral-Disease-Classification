@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Calendar, MapPin, Printer, Ruler, Trash2, User } from 'lucide-react'
 import { deleteAdminUpload, getAdminUpload, getImageUrl } from '../../lib/api'
+import { formatDateTimeWITA } from '../../lib/date'
 import BoundingBoxOverlay from '../../components/BoundingBoxOverlay'
 import ClassBadge from '../../components/ClassBadge'
 import LoadingSkeleton from '../../components/LoadingSkeleton'
@@ -107,7 +108,7 @@ export default function AdminDetailPage() {
               <Calendar className="w-3.5 h-3.5" /> Waktu Unggah
             </div>
             <div className="text-sm font-bold text-slate-800">
-              {new Date(upload.created_at).toLocaleString('id-ID')}
+              {formatDateTimeWITA(upload.created_at)}
             </div>
           </div>
 
