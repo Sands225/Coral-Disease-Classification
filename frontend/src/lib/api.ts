@@ -36,11 +36,13 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor: handle 401 dengan redirect ke login
+// Response interceptor: handle 401 dengan redirect ke login (kecuali endpoint auth)
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const reqUrl: string = error.config?.url || '';
+    const isAuthRequest = reqUrl.includes('/auth/login') || reqUrl.includes('/auth/register');
+    if (error.response?.status === 401 && !isAuthRequest) {
       clearToken();
       const isAdmin = window.location.pathname.startsWith('/admin');
       window.location.href = isAdmin ? '/admin/login' : '/login';
@@ -57,7 +59,9 @@ export function getErrorMessage(error: unknown): string {
       // Map common error messages
       const msgMap: Record<string, string> = {
         'Incorrect email or password': 'Email atau kata sandi tidak valid.',
+        'Invalid email or password.': 'Email atau kata sandi tidak valid.',
         'Email already registered': 'Email sudah terdaftar. Silakan gunakan email lain.',
+        'A user with this email already exists.': 'Email sudah terdaftar. Silakan gunakan email lain.',
         'User not found': 'Pengguna tidak ditemukan.',
         'Not authenticated': 'Sesi Anda telah berakhir. Silakan masuk kembali.',
         'Not enough permissions': 'Anda tidak memiliki akses ke halaman ini.',
@@ -84,13 +88,7 @@ export async function register(data: RegisterData): Promise<User> {
 }
 
 export async function login(email: string, password: string): Promise<TokenResponse> {
-  // OAuth2 form format
-  const formData = new URLSearchParams();
-  formData.append('username', email);
-  formData.append('password', password);
-  const res = await apiClient.post<TokenResponse>('/auth/login', formData, {
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-  });
+  const res = await apiClient.post<TokenResponse>('/auth/login', { email, password });
   return res.data;
 }
 
@@ -103,28 +101,98 @@ export async function getMe(): Promise<User> {
 // UPLOADS (User)
 // ============================================================
 
+const LABEL_ID_MAP: Record<string, string> = {
+  bleaching: 'Memutih',
+  dead: 'Mati',
+  healthy: 'Sehat',
+};
+
+function normalizePrediction(rawPred: any): any {
+  if (!rawPred) return undefined;
+  let detections: any[] = [];
+  if (Array.isArray(rawPred.detections)) {
+    detections = rawPred.detections;
+  } else if (typeof rawPred.raw_output === 'string' && rawPred.raw_output.trim()) {
+    try {
+      const parsed = JSON.parse(rawPred.raw_output);
+      if (Array.isArray(parsed)) {
+        detections = parsed.map((d: any) => {
+          const xyxy = Array.isArray(d.xyxy) ? d.xyxy : [0, 0, 0, 0];
+          const clsName = d.cls_name || d.class_name || 'healthy';
+          return {
+            x1: d.x1 ?? xyxy[0] ?? 0,
+            y1: d.y1 ?? xyxy[1] ?? 0,
+            x2: d.x2 ?? xyxy[2] ?? 0,
+            y2: d.y2 ?? xyxy[3] ?? 0,
+            confidence: d.confidence ?? d.conf ?? 0,
+            class_id: d.class_id ?? d.cls ?? 0,
+            class_name: clsName,
+            label_id: d.label_id ?? LABEL_ID_MAP[clsName] ?? clsName,
+          };
+        });
+      }
+    } catch {
+      detections = [];
+    }
+  }
+  return { ...rawPred, detections };
+}
+
+function normalizeUpload(raw: any): UploadDetail {
+  const firstPred = raw.prediction ?? raw.predictions?.[0];
+  return {
+    ...raw,
+    prediction: normalizePrediction(firstPred),
+  };
+}
+
 export async function analyzeUpload(formData: FormData): Promise<UploadDetail> {
-  const res = await apiClient.post<UploadDetail>('/uploads/analyze', formData, {
+  const res = await apiClient.post('/uploads/analyze', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   });
-  return res.data;
+  return normalizeUpload(res.data);
 }
 
 export async function saveUpload(id: number): Promise<Upload> {
-  const res = await apiClient.post<Upload>(`/uploads/${id}/save`);
-  return res.data;
+  const res = await apiClient.patch(`/uploads/${id}/save`, {});
+  return normalizeUpload(res.data);
 }
 
 export async function getMyUploads(page = 1, size = 10): Promise<PaginatedUploads> {
-  const res = await apiClient.get<PaginatedUploads>('/uploads/my', {
+  const res = await apiClient.get('/uploads/me', {
     params: { page, size },
   });
-  return res.data;
+  const list = Array.isArray(res.data) ? res.data : res.data?.items || [];
+  const items: Upload[] = list.map((u: any) => ({
+    ...u,
+    prediction: u.prediction
+      ? normalizePrediction(u.prediction)
+      : u.predicted_class
+      ? {
+          id: 0,
+          predicted_class: u.predicted_class,
+          confidence: u.confidence ?? 0,
+          prob_bleaching: 0,
+          prob_dead: 0,
+          prob_healthy: 0,
+          detection_count: 0,
+          inference_ms: 0,
+          detections: [],
+        }
+      : undefined,
+  }));
+  return {
+    items,
+    total: items.length,
+    page,
+    size,
+    pages: 1,
+  };
 }
 
 export async function getUpload(id: number): Promise<UploadDetail> {
-  const res = await apiClient.get<UploadDetail>(`/uploads/${id}`);
-  return res.data;
+  const res = await apiClient.get(`/uploads/${id}`);
+  return normalizeUpload(res.data);
 }
 
 export function getImageUrl(id: number): string {
@@ -142,13 +210,31 @@ export async function getAdminSummary(): Promise<Summary> {
 }
 
 export async function getAdminUploads(filters: AdminUploadFilter = {}): Promise<PaginatedUploads> {
-  const res = await apiClient.get<PaginatedUploads>('/admin/uploads', { params: filters });
-  return res.data;
+  const params: Record<string, any> = {
+    page: filters.page ?? 1,
+    size: filters.size ?? 12,
+  };
+  if (filters.predicted_class) params.class = filters.predicted_class;
+  if (filters.site_name) params.site_name = filters.site_name;
+  if (filters.search) params.search = filters.search;
+  if (filters.date_from) params.date_from = filters.date_from;
+  if (filters.date_to) params.date_to = filters.date_to;
+
+  const res = await apiClient.get('/admin/uploads', { params });
+  const list = Array.isArray(res.data) ? res.data : res.data?.items || [];
+  const items = list.map(normalizeUpload);
+  return {
+    items,
+    total: items.length,
+    page: params.page,
+    size: params.size,
+    pages: 1,
+  };
 }
 
 export async function getAdminUpload(id: number): Promise<UploadDetail> {
-  const res = await apiClient.get<UploadDetail>(`/admin/uploads/${id}`);
-  return res.data;
+  const res = await apiClient.get(`/admin/uploads/${id}`);
+  return normalizeUpload(res.data);
 }
 
 export async function deleteAdminUpload(id: number): Promise<void> {
@@ -157,5 +243,5 @@ export async function deleteAdminUpload(id: number): Promise<void> {
 
 export function getExportUrl(): string {
   const token = getToken();
-  return `${BASE_URL}/admin/exports/csv?token=${token ?? ''}`;
+  return `${BASE_URL}/admin/export.csv?token=${token ?? ''}`;
 }

@@ -61,7 +61,7 @@ export default function SplashScreen() {
 
           {/* App name */}
           <h1 className="text-4xl font-extrabold text-white tracking-tight">Coral BHD</h1>
-          <p className="text-white/80 text-sm font-medium mt-1">Buleleng Health Detection</p>
+          <p className="text-white/80 text-sm font-medium mt-1">Bleached, Healthy, Dead</p>
         </div>
 
         {/* Tagline */}

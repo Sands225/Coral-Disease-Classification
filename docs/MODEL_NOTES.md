@@ -84,15 +84,15 @@ raw_output      = JSON lengkap semua bounding box
 
 > ⚠️ **File bobot TIDAK ada di repository** (hanya kode training)
 
-Letakkan file bobot di: `backend/models/best.pt`
+Letakkan file bobot ONNX di: `backend/models/yolo11s_marjan_best.onnx`
 
 **Cara mendapatkan:**
-1. Jalankan notebook training di Google Colab dengan dataset Roboflow
+1. Jalankan notebook training di Google Colab dengan dataset Roboflow dan export ke ONNX
 2. Atau download dari Google Drive shared oleh tim (minta ke I Made Sandika Wijaya)
-3. Atau training sendiri: ikuti langkah di notebook, simpan `best.pt`
+3. Atau training sendiri: ikuti langkah di notebook, simpan & export menjadi `yolo11s_marjan_best.onnx`
 
-**Expected filename**: `backend/models/best.pt`  
-**Model version string** (di DB): `yolo11n-v1`
+**Expected filename**: `backend/models/yolo11s_marjan_best.onnx`  
+**Model version string** (di DB): `yolo11s-onnx-v1`
 
 ## 7. Hyperparameter Training
 
@@ -113,7 +113,7 @@ SEED        = 42
 from ultralytics import YOLO
 import time
 
-model = YOLO("backend/models/best.pt")  # dimuat sekali saat startup
+model = YOLO("backend/models/yolo11s_marjan_best.onnx", task="detect")  # dimuat sekali saat startup
 
 def predict(image_path: str):
     t0 = time.time()
@@ -141,7 +141,7 @@ def predict(image_path: str):
 1. Model bersifat **detection**, bukan classification — UI menampilkan bounding box overlay
 2. Jika tidak ada deteksi (`len(boxes) == 0`), tampilkan "Tidak ada karang terdeteksi" dan class = `healthy` (default)
 3. `prob_*` fields di DB diisi dengan proporsi jumlah deteksi per kelas, bukan softmax probability
-4. Bobot tidak tersedia di repo — pengguna **wajib** menyediakan `backend/models/best.pt`
+4. Bobot tidak tersedia di repo — pengguna **wajib** menyediakan `backend/models/yolo11s_marjan_best.onnx`
 
 ---
 *Ditulis: 2026-11-27 | Penulis: Coral BHD Development Team*

@@ -24,7 +24,7 @@ def test_upload_no_model_graceful_error(client, test_user, sample_jpeg_bytes):
         headers={"Authorization": f"Bearer {token}"},
         files={"file": ("coral.jpg", sample_jpeg_bytes, "image/jpeg")},
     )
-    # Jika model belum tersedia di backend/models/best.pt -> 503
+    # Jika model belum tersedia di backend/models/yolo11s_marjan_best.onnx -> 503
     assert res.status_code in (200, 503)
 
 

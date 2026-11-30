@@ -1,11 +1,14 @@
 import secrets
+from pathlib import Path
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(str(ROOT_ENV), ".env"),
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
@@ -27,8 +30,8 @@ class Settings(BaseSettings):
     MAX_FILE_SIZE: int = 10 * 1024 * 1024  # 10 MB
 
     # Model
-    MODEL_PATH: str = "models/best.pt"
-    MODEL_VERSION: str = "yolo11n-v1"
+    MODEL_PATH: str = "models/yolo11s_marjan_best.onnx"
+    MODEL_VERSION: str = "yolo11s-onnx-v1"
 
     # Admin seeding
     ADMIN_EMAIL: str = ""
