@@ -48,15 +48,15 @@ Aplikasi menyediakan dua antarmuka terpisah sesuai kebutuhan pengguna:
 - **Output**: Daftar *bounding box* (`x1, y1, x2, y2`), `confidence`, dan kelas per koloni terdeteksi.
 - Detail riset model dapat dibaca di [docs/MODEL_NOTES.md](docs/MODEL_NOTES.md).
 
-### Menyiapkan Bobot Model (`best.pt`)
+### Menyiapkan Bobot Model (`yolo11s_marjan_best.onnx`)
 
-File bobot model (`.pt`) **tidak disertakan di repository**. Sebelum menjalankan fitur analisis gambar:
-1. Latih model menggunakan notebook `[Sistem_Cerdas]_Coral_Disease_Detection.ipynb` atau gunakan bobot `best.pt` hasil training tim.
+File bobot model ONNX **tidak disertakan di repository**. Sebelum menjalankan fitur analisis gambar:
+1. Latih dan ekspor model ke format ONNX menggunakan notebook `[Sistem_Cerdas]_Coral_Disease_Detection.ipynb` atau gunakan file `yolo11s_marjan_best.onnx` hasil training tim.
 2. Letakkan file bobot tersebut di:
    ```text
-   backend/models/best.pt
+   backend/models/yolo11s_marjan_best.onnx
    ```
-   *(Server tetap bisa menyala tanpa `best.pt`, namun endpoint analisis akan mengembalikan status `503` hingga bobot tersedia.)*
+   *(Server tetap bisa menyala tanpa `yolo11s_marjan_best.onnx`, namun endpoint analisis akan mengembalikan status `503` hingga bobot tersedia.)*
 
 ---
 
@@ -87,7 +87,7 @@ Coral-Disease-Classification/
 │  │  ├─ services/            # CoralClassifier, StorageService, cleanup, code generator
 │  │  ├─ main.py              # Entry point FastAPI + lifespan model loader
 │  │  └─ seed_admin.py        # Script pembuatan akun admin awal
-│  ├─ models/                 # Tempat menaruh file bobot best.pt
+│  ├─ models/                 # Tempat menaruh file bobot yolo11s_marjan_best.onnx
 │  ├─ uploads/                # Penyimpanan gambar terproteksi (non-publik)
 │  ├─ tests/                  # Automated tests (pytest)
 │  ├─ Dockerfile
@@ -191,7 +191,7 @@ npm run dev
 
 ### Opsi B — Menjalankan dengan Docker Compose
 
-Pastikan file `backend/models/best.pt` dan `.env` sudah siap, lalu jalankan dari root proyek:
+Pastikan file `backend/models/yolo11s_marjan_best.onnx` dan `.env` sudah siap, lalu jalankan dari root proyek:
 
 ```powershell
 docker compose up --build -d

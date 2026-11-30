@@ -23,13 +23,13 @@ class CoralClassifier:
         if not os.path.isfile(model_path):
             raise FileNotFoundError(
                 f"Model weights not found at '{model_path}'. "
-                "Please place your best.pt file in the backend/models/ directory."
+                "Please place your yolo11s_marjan_best.onnx file in the backend/models/ directory."
             )
         # Import here so the rest of the app can start even without torch installed
         from ultralytics import YOLO
 
-        self.model = YOLO(model_path)
-        self.model_version = "yolo11n-v1"
+        self.model = YOLO(model_path, task="detect")
+        self.model_version = "yolo11s-onnx-v1"
         self._model_path = model_path
 
     # ------------------------------------------------------------------

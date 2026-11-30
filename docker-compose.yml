@@ -18,8 +18,8 @@ services:
       - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@sangsit.id}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-AdminSangsit2024!}
       - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173}
-      - MODEL_PATH=models/best.pt
-      - MODEL_VERSION=yolo11n-v1
+      - MODEL_PATH=models/yolo11s_marjan_best.onnx
+      - MODEL_VERSION=yolo11s-onnx-v1
       - UPLOAD_DIR=uploads
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]

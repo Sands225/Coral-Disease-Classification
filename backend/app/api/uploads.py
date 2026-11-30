@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
@@ -48,7 +48,7 @@ async def analyze(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=(
-                "Model is not loaded. Please place best.pt in backend/models/ "
+                "Model is not loaded. Please place yolo11s_marjan_best.onnx in backend/models/ "
                 "and restart the server."
             ),
         )
@@ -240,10 +240,33 @@ def get_upload(
 @router.get("/{upload_id}/image")
 def get_image(
     upload_id: int,
+    token: Optional[str] = None,
+    request: Request = None,  # type: ignore
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ) -> FileResponse:
     """Stream the original uploaded image (owner or admin only)."""
+    from jose import JWTError
+    from app.core.security import decode_token
+
+    raw_token = token
+    if not raw_token and request is not None:
+        auth_header = request.headers.get("Authorization", "")
+        if auth_header.startswith("Bearer "):
+            raw_token = auth_header[7:]
+    if not raw_token:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
+
+    try:
+        payload = decode_token(raw_token)
+        user_id_str = payload.get("sub")
+        user_id = int(user_id_str)
+    except (JWTError, TypeError, ValueError):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+
+    current_user = db.query(User).filter(User.id == user_id).first()
+    if current_user is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
+
     upload = db.query(Upload).filter(Upload.id == upload_id).first()
     if upload is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Upload not found")
