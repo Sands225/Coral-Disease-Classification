@@ -36,11 +36,13 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor: handle 401 dengan redirect ke login
+// Response interceptor: handle 401 dengan redirect ke login (kecuali endpoint auth)
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const reqUrl: string = error.config?.url || '';
+    const isAuthRequest = reqUrl.includes('/auth/login') || reqUrl.includes('/auth/register');
+    if (error.response?.status === 401 && !isAuthRequest) {
       clearToken();
       const isAdmin = window.location.pathname.startsWith('/admin');
       window.location.href = isAdmin ? '/admin/login' : '/login';
@@ -57,7 +59,9 @@ export function getErrorMessage(error: unknown): string {
       // Map common error messages
       const msgMap: Record<string, string> = {
         'Incorrect email or password': 'Email atau kata sandi tidak valid.',
+        'Invalid email or password.': 'Email atau kata sandi tidak valid.',
         'Email already registered': 'Email sudah terdaftar. Silakan gunakan email lain.',
+        'A user with this email already exists.': 'Email sudah terdaftar. Silakan gunakan email lain.',
         'User not found': 'Pengguna tidak ditemukan.',
         'Not authenticated': 'Sesi Anda telah berakhir. Silakan masuk kembali.',
         'Not enough permissions': 'Anda tidak memiliki akses ke halaman ini.',
@@ -84,13 +88,7 @@ export async function register(data: RegisterData): Promise<User> {
 }
 
 export async function login(email: string, password: string): Promise<TokenResponse> {
-  // OAuth2 form format
-  const formData = new URLSearchParams();
-  formData.append('username', email);
-  formData.append('password', password);
-  const res = await apiClient.post<TokenResponse>('/auth/login', formData, {
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-  });
+  const res = await apiClient.post<TokenResponse>('/auth/login', { email, password });
   return res.data;
 }
 

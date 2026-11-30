@@ -40,7 +40,9 @@ def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)) -
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",
         )
-    token = create_access_token({"sub": str(user.id)})
+    token = create_access_token(
+        {"sub": str(user.id), "role": user.role, "email": user.email, "full_name": user.full_name}
+    )
     return Token(access_token=token, token_type="bearer")
 
 
