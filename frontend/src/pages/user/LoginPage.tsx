@@ -72,23 +72,21 @@ export default function LoginPage() {
           </div>
 
           {/* Banner */}
-          <div className="relative rounded-2xl overflow-hidden mb-6 h-32 bg-gradient-to-br from-[#0B6E8A] via-[#0d7fa0] to-[#1bafc8] flex items-end">
-            <div className="absolute inset-0 opacity-20"
-              style={{
-                backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-              }}
+          <div className="relative rounded-2xl overflow-hidden mb-6 h-36 bg-[#0B6E8A] flex items-end shadow-sm">
+            <img
+              src="/images/coral-banner.jpg"
+              alt="Terumbu Karang Buleleng"
+              className="absolute inset-0 w-full h-full object-cover"
             />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/25 to-transparent" />
             <div className="relative z-10 p-4">
-              <p className="text-white/80 text-xs font-semibold tracking-wide">
+              <p className="text-white text-xs font-semibold tracking-wide drop-shadow-sm">
                 📸 POKMASWAS & PEMANTAU TERUMBU BULELENG
               </p>
-              <p className="text-white/60 text-[10px] mt-0.5">
+              <p className="text-white/85 text-[10px] mt-0.5">
                 Laut Desa Sangsit, Kec. Sawan
               </p>
             </div>
-            {/* Wave decoration */}
-            <div className="absolute right-4 top-4 w-20 h-20 rounded-full bg-white/10" />
-            <div className="absolute right-10 top-8 w-10 h-10 rounded-full bg-white/10" />
           </div>
 
           {/* Error alert */}
@@ -131,13 +129,12 @@ export default function LoginPage() {
                 <label htmlFor="password" className="block text-sm font-semibold text-gray-700">
                   Kata Sandi
                 </label>
-                <button
-                  type="button"
+                <Link
+                  to="/forgot-password"
                   className="text-xs text-coral-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-coral-primary rounded"
-                  tabIndex={-1}
                 >
                   Lupa Sandi?
-                </button>
+                </Link>
               </div>
               <div className="relative">
                 <input

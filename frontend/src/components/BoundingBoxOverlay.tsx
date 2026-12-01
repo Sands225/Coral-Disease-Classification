@@ -14,14 +14,20 @@ interface BoundingBoxOverlayProps {
 
 const CLASS_COLORS: Record<string, string> = {
   Healthy: '#16A34A',
+  healthy: '#16A34A',
   Bleaching: '#D97706',
+  bleaching: '#D97706',
   Dead: '#DC2626',
+  dead: '#DC2626',
 };
 
 const CLASS_LABELS: Record<string, string> = {
   Healthy: 'Sehat',
+  healthy: 'Sehat',
   Bleaching: 'Memutih',
+  bleaching: 'Memutih',
   Dead: 'Mati',
+  dead: 'Mati',
 };
 
 export default function BoundingBoxOverlay({
@@ -53,14 +59,18 @@ export default function BoundingBoxOverlay({
 
       if (!srcW || !srcH || detections.length === 0) return;
 
-      const scaleX = displayW / srcW;
-      const scaleY = displayH / srcH;
+      // Hitung area gambar aktual (memperhitungkan object-contain letterboxing)
+      const scale = Math.min(displayW / srcW, displayH / srcH);
+      const renderedW = srcW * scale;
+      const renderedH = srcH * scale;
+      const offsetX = (displayW - renderedW) / 2;
+      const offsetY = (displayH - renderedH) / 2;
 
       detections.forEach((det) => {
-        const x = det.x1 * scaleX;
-        const y = det.y1 * scaleY;
-        const w = (det.x2 - det.x1) * scaleX;
-        const h = (det.y2 - det.y1) * scaleY;
+        const x = offsetX + det.x1 * scale;
+        const y = offsetY + det.y1 * scale;
+        const w = (det.x2 - det.x1) * scale;
+        const h = (det.y2 - det.y1) * scale;
 
         const color = CLASS_COLORS[det.class_name] ?? '#6B7280';
         const labelText = CLASS_LABELS[det.class_name] ?? det.class_name;

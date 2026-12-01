@@ -82,19 +82,18 @@ export default function RegisterPage() {
           </div>
 
           {/* Banner */}
-          <div className="relative rounded-2xl overflow-hidden mb-5 h-28 bg-gradient-to-br from-[#0B6E8A] to-[#1bafc8] flex items-end">
-            <div className="absolute inset-0 opacity-10"
-              style={{
-                backgroundImage: `radial-gradient(circle, white 1px, transparent 1px)`,
-                backgroundSize: '20px 20px',
-              }}
+          <div className="relative rounded-2xl overflow-hidden mb-5 h-32 bg-[#0B6E8A] flex items-end shadow-sm">
+            <img
+              src="/images/coral-register-banner.jpg"
+              alt="Pesisir Terumbu Karang Desa Sangsit"
+              className="absolute inset-0 w-full h-full object-cover"
             />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent" />
             <div className="relative z-10 p-4">
-              <p className="text-white/80 text-[11px] font-semibold tracking-wider">
+              <p className="text-white text-[11px] font-semibold tracking-wider drop-shadow-sm">
                 🌊 AKSES LAPANGAN & PEMANTAUAN • DESA SANGSIT
               </p>
             </div>
-            <div className="absolute right-6 top-4 w-16 h-16 rounded-full bg-white/10" />
           </div>
 
           {/* Error alert */}

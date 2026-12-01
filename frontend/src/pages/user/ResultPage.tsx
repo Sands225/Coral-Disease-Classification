@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, CheckCircle2, Info, RotateCcw, Save, User } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Info, RotateCcw, Save } from 'lucide-react'
 import { getImageUrl, getUpload, saveUpload } from '../../lib/api'
 import { UploadDetail } from '../../lib/types'
 import BoundingBoxOverlay from '../../components/BoundingBoxOverlay'
 import LoadingSkeleton from '../../components/LoadingSkeleton'
+import UserProfileMenu from '../../components/UserProfileMenu'
 
 function getRecommendation(predictedClass?: string): string {
   if (predictedClass === 'bleaching') {
@@ -77,12 +78,7 @@ export default function ResultPage() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <h1 className="text-lg font-bold text-slate-800">Result</h1>
-          <button
-            onClick={() => navigate('/history')}
-            className="w-9 h-9 rounded-full bg-coral-primary text-white flex items-center justify-center shadow-sm"
-          >
-            <User className="w-4 h-4" />
-          </button>
+          <UserProfileMenu />
         </header>
 
         {/* Status & Location */}

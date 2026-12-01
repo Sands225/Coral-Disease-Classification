@@ -53,7 +53,7 @@ class CoralClassifier:
                 - detections (list[dict]): parsed detections with xyxy/conf/cls
         """
         t0 = time.perf_counter()
-        results = self.model(image_path, verbose=False)
+        results = self.model(image_path, imgsz=640, conf=0.10, iou=0.7, verbose=False)
         inference_ms = (time.perf_counter() - t0) * 1000.0
 
         detections: List[Dict[str, Any]] = []
