@@ -245,3 +245,18 @@ export function getExportUrl(): string {
   const token = getToken();
   return `${BASE_URL}/admin/export.csv?token=${token ?? ''}`;
 }
+
+export async function downloadAdminExportCsv(): Promise<void> {
+  const res = await apiClient.get('/admin/export.csv', {
+    responseType: 'blob',
+  });
+  const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8;' });
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', 'coral_bhd_export.csv');
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+}

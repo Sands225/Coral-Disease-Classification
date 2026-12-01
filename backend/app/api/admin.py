@@ -90,6 +90,8 @@ def list_all_uploads(
         q = q.filter(
             Upload.original_filename.ilike(f"%{search}%")
             | Upload.code.ilike(f"%{search}%")
+            | Upload.site_name.ilike(f"%{search}%")
+            | Upload.location_name.ilike(f"%{search}%")
         )
     if date_from:
         q = q.filter(Upload.created_at >= datetime(date_from.year, date_from.month, date_from.day, tzinfo=timezone.utc))

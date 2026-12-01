@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Calendar, MapPin, Printer, Ruler, Trash2, User } from 'lucide-react'
+import { Calendar, MapPin, Printer, Ruler, Trash2, User } from 'lucide-react'
 import { deleteAdminUpload, getAdminUpload, getImageUrl } from '../../lib/api'
 import { formatDateTimeWITA } from '../../lib/date'
+import AdminNavbar, { clearLastAdminDetailId, setLastAdminDetailId } from '../../components/AdminNavbar'
 import BoundingBoxOverlay from '../../components/BoundingBoxOverlay'
 import ClassBadge from '../../components/ClassBadge'
 import LoadingSkeleton from '../../components/LoadingSkeleton'
@@ -14,6 +15,10 @@ export default function AdminDetailPage() {
   const imgRef = useRef<HTMLImageElement>(null)
   const [imgLoaded, setImgLoaded] = useState(false)
   const [deleting, setDeleting] = useState(false)
+
+  useEffect(() => {
+    if (id) setLastAdminDetailId(id)
+  }, [id])
 
   const { data: upload, isLoading } = useQuery({
     queryKey: ['admin-upload', id],
@@ -27,6 +32,7 @@ export default function AdminDetailPage() {
     setDeleting(true)
     try {
       await deleteAdminUpload(upload.id)
+      clearLastAdminDetailId()
       navigate('/admin/dashboard')
     } finally {
       setDeleting(false)
@@ -47,16 +53,12 @@ export default function AdminDetailPage() {
   const detections = pred?.detections || []
 
   return (
-    <div className="min-h-screen bg-coral-bg py-8 px-6">
-      <div className="max-w-5xl mx-auto">
+    <div className="min-h-screen bg-coral-bg">
+      <AdminNavbar detailId={id} />
+      <div className="py-8 px-6">
+        <div className="max-w-5xl mx-auto">
         {/* Top Actions */}
-        <div className="flex items-center justify-between mb-6 print:hidden">
-          <button
-            onClick={() => navigate('/admin/dashboard')}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
-          >
-            <ArrowLeft className="w-4 h-4" /> Kembali ke Ringkasan
-          </button>
+        <div className="flex items-center justify-end mb-6 print:hidden">
           <div className="flex items-center gap-2">
             <button
               onClick={() => window.print()}
@@ -195,6 +197,7 @@ export default function AdminDetailPage() {
               </tbody>
             </table>
           </div>
+        </div>
         </div>
       </div>
     </div>
