@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Camera, History, Image as ImageIcon, Loader2, MapPin, RefreshCw, Search } from 'lucide-react'
 import { analyzeUpload } from '../../lib/api'
+import CameraModal from '../../components/CameraModal'
 import UserProfileMenu from '../../components/UserProfileMenu'
 
 export default function UploadPage() {
@@ -16,6 +17,7 @@ export default function UploadPage() {
   const [siteName, setSiteName] = useState('')
   const [depthM, setDepthM] = useState('')
   const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [showCamera, setShowCamera] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -140,7 +142,7 @@ export default function UploadPage() {
         <div className="grid grid-cols-2 gap-3 mb-4">
           <button
             type="button"
-            onClick={() => cameraInputRef.current?.click()}
+            onClick={() => setShowCamera(true)}
             className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col items-center justify-center gap-2 hover:border-coral-primary transition"
           >
             <div className="w-11 h-11 rounded-full bg-sky-50 text-coral-primary flex items-center justify-center">
@@ -246,6 +248,19 @@ export default function UploadPage() {
           </button>
         </div>
       </div>
+
+      {showCamera && (
+        <CameraModal
+          onCapture={(capturedFile) => {
+            setError(null)
+            setFile(capturedFile)
+            setPreviewUrl(URL.createObjectURL(capturedFile))
+            setShowCamera(false)
+          }}
+          onClose={() => setShowCamera(false)}
+          onFallbackFilePicker={() => cameraInputRef.current?.click()}
+        />
+      )}
     </div>
   )
 }
