@@ -24,6 +24,7 @@ export default function AdminNavbar({ detailId }: AdminNavbarProps) {
   const { user, logoutAdmin } = useAuth()
   const location = useLocation()
   const isDetailPage = location.pathname.startsWith('/admin/detail/')
+  const isUsersPage = location.pathname.startsWith('/admin/users')
   const targetDetailId = detailId || getLastAdminDetailId()
 
   return (
@@ -46,7 +47,7 @@ export default function AdminNavbar({ detailId }: AdminNavbarProps) {
             <Link
               to="/admin/dashboard"
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
-                !isDetailPage
+                !isDetailPage && !isUsersPage
                   ? 'bg-sky-50 text-coral-primary'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
@@ -65,6 +66,16 @@ export default function AdminNavbar({ detailId }: AdminNavbarProps) {
                 Detail
               </Link>
             )}
+            <Link
+              to="/admin/users"
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
+                isUsersPage
+                  ? 'bg-sky-50 text-coral-primary'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              Kelola User
+            </Link>
           </div>
         </div>
 

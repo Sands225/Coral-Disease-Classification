@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Camera, History, Image as ImageIcon, Loader2, MapPin, RefreshCw, Search, User } from 'lucide-react'
+import { ArrowLeft, Camera, History, Image as ImageIcon, Loader2, MapPin, RefreshCw, Search } from 'lucide-react'
 import { analyzeUpload } from '../../lib/api'
-import { useAuth } from '../../hooks/useAuth'
+import UserProfileMenu from '../../components/UserProfileMenu'
 
 export default function UploadPage() {
   const navigate = useNavigate()
-  const { user, logout } = useAuth()
   const cameraInputRef = useRef<HTMLInputElement>(null)
   const galleryInputRef = useRef<HTMLInputElement>(null)
 
@@ -99,13 +98,7 @@ export default function UploadPage() {
             >
               <History className="w-5 h-5" />
             </button>
-            <button
-              onClick={logout}
-              title={`Keluar (${user?.full_name || 'User'})`}
-              className="w-9 h-9 rounded-full bg-coral-primary text-white flex items-center justify-center shadow-sm"
-            >
-              <User className="w-4 h-4" />
-            </button>
+            <UserProfileMenu />
           </div>
         </header>
 

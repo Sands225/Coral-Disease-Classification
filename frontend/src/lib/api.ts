@@ -97,6 +97,28 @@ export async function getMe(): Promise<User> {
   return res.data;
 }
 
+export async function forgotPassword(
+  email: string,
+  portal: 'user' | 'admin' = 'user'
+): Promise<{ message: string; reset_token: string }> {
+  const res = await apiClient.post<{ message: string; reset_token: string }>(
+    '/auth/forgot-password',
+    { email, portal }
+  );
+  return res.data;
+}
+
+export async function resetPassword(
+  token: string,
+  new_password: string
+): Promise<{ message: string }> {
+  const res = await apiClient.post<{ message: string }>('/auth/reset-password', {
+    token,
+    new_password,
+  });
+  return res.data;
+}
+
 // ============================================================
 // UPLOADS (User)
 // ============================================================
@@ -259,4 +281,20 @@ export async function downloadAdminExportCsv(): Promise<void> {
   link.click();
   link.remove();
   window.URL.revokeObjectURL(url);
+}
+
+export async function getAdminUsers(): Promise<User[]> {
+  const res = await apiClient.get<User[]>('/admin/users');
+  return res.data;
+}
+
+export async function adminResetUserPassword(
+  userId: number,
+  newPassword: string
+): Promise<{ message: string }> {
+  const res = await apiClient.patch<{ message: string }>(
+    `/admin/users/${userId}/reset-password`,
+    { new_password: newPassword }
+  );
+  return res.data;
 }

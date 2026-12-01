@@ -9,6 +9,9 @@ import HistoryPage from './pages/user/HistoryPage'
 import AdminLoginPage from './pages/admin/AdminLoginPage'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminDetailPage from './pages/admin/AdminDetailPage'
+import AdminUsersPage from './pages/admin/AdminUsersPage'
+import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
+import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 
 export default function App() {
   return (
@@ -17,6 +20,10 @@ export default function App() {
       <Route path="/splash" element={<SplashScreen />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/admin/forgot-password" element={<ForgotPasswordPage isAdmin />} />
+      <Route path="/admin/reset-password" element={<ResetPasswordPage isAdmin />} />
 
       {/* User (Mobile-first) */}
       <Route
@@ -59,6 +66,14 @@ export default function App() {
         element={
           <ProtectedRoute requiredRole="admin">
             <AdminDetailPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/users"
+        element={
+          <ProtectedRoute requiredRole="admin">
+            <AdminUsersPage />
           </ProtectedRoute>
         }
       />

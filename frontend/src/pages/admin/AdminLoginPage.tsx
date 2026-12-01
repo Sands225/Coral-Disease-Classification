@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Droplet, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react'
 import { getMe, login } from '../../lib/api'
 import { setToken } from '../../lib/auth'
@@ -68,7 +68,12 @@ export default function AdminLoginPage() {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold text-slate-700">Kata Sandi</label>
-              <span className="text-xs text-coral-primary cursor-pointer">Lupa kata sandi?</span>
+              <Link
+                to="/admin/forgot-password"
+                className="text-xs text-coral-primary hover:underline"
+              >
+                Lupa kata sandi?
+              </Link>
             </div>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -105,7 +110,16 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-400">
+        <div className="mt-5 text-center">
+          <Link
+            to="/login"
+            className="text-xs font-semibold text-coral-primary hover:underline"
+          >
+            Masuk sebagai Anggota / Pemantau Lapangan →
+          </Link>
+        </div>
+
+        <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-400">
           <ShieldCheck className="w-4 h-4 text-coral-primary" />
           AKSES TERENKRIPSI • POKMASWAS SANGSIT
         </div>

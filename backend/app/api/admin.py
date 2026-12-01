@@ -9,10 +9,12 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_admin, get_db
+from app.core.security import hash_password
 from app.models.prediction import Prediction
 from app.models.upload import Upload
 from app.models.user import User
 from app.schemas.upload import AdminSummary, UploadResponse
+from app.schemas.user import AdminResetUserPasswordRequest, UserResponse
 from app.services.storage import StorageService
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -193,3 +195,38 @@ def export_csv(
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=coral_bhd_export.csv"},
     )
+
+
+# ---------------------------------------------------------------------------
+# User management (Admin reset user password)
+# ---------------------------------------------------------------------------
+
+@router.get("/users", response_model=List[UserResponse])
+def list_users(
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> List[UserResponse]:
+    """List all registered field user accounts."""
+    users = db.query(User).filter(User.role == "user").order_by(User.created_at.desc()).all()
+    return [UserResponse.model_validate(u) for u in users]
+
+
+@router.patch("/users/{user_id}/reset-password")
+def admin_reset_user_password(
+    user_id: int,
+    payload: AdminResetUserPasswordRequest,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> dict:
+    """Allow admin to reset a field user's password."""
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pengguna tidak ditemukan.")
+    if user.role != "user":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Hanya akun anggota (user) yang dapat direset dari menu ini.",
+        )
+    user.password_hash = hash_password(payload.new_password)
+    db.commit()
+    return {"message": f"Kata sandi untuk {user.email} berhasil direset."}
