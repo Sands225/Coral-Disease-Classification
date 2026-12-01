@@ -38,6 +38,7 @@ class UploadResponse(BaseModel):
     captured_at: Optional[datetime] = None
     status: str
     created_at: datetime
+    uploader_name: Optional[str] = None
     predictions: List[PredictionResponse] = []
 
     model_config = {"from_attributes": True}

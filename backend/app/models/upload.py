@@ -47,7 +47,11 @@ class Upload(Base):
         cascade="all, delete-orphan",
         lazy="selectin",
     )
-    user: Mapped["User"] = relationship("User", lazy="select")
+    user: Mapped["User"] = relationship("User", lazy="selectin")
+
+    @property
+    def uploader_name(self) -> Optional[str]:
+        return self.user.full_name if self.user else None
 
     def __repr__(self) -> str:
         return f"<Upload id={self.id} code={self.code!r} status={self.status!r}>"
