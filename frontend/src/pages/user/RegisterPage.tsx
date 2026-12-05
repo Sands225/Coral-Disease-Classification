@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, UserPlus } from 'lucide-react';
+import { AlertTriangle, Eye, EyeOff, Info, ShieldCheck, UserPlus, Waves } from 'lucide-react';
 import { register, login, getErrorMessage } from '../../lib/api';
 import { setToken } from '../../lib/auth';
 import clsx from 'clsx';
@@ -60,14 +60,17 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-coral-bg flex flex-col items-center justify-start pb-10">
-      <div className="w-full max-w-[430px] flex flex-col min-h-screen">
+    <div className="min-h-screen bg-coral-bg flex flex-col items-center justify-start md:justify-center md:py-10 md:px-6">
+      <div className="w-full md:max-w-[540px] flex flex-col min-h-screen md:min-h-0 bg-white md:rounded-3xl md:shadow-xl md:border md:border-slate-100 md:overflow-hidden">
         {/* Top badge */}
-        <div className="bg-coral-primary/90 text-white text-center py-2 px-4">
-          <p className="text-xs font-semibold tracking-wider">🪸 KONSERVASI TERUMBU SANGSIT</p>
+        <div className="bg-coral-primary/90 text-white text-center py-2.5 px-4">
+          <p className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold tracking-wide">
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            Registrasi Pengguna CoralLens
+          </p>
         </div>
 
-        <div className="flex-1 px-5 pt-8 pb-6 flex flex-col">
+        <div className="flex-1 px-4 sm:px-6 md:px-8 pt-6 md:pt-8 pb-6 flex flex-col">
           {/* Logo + judul */}
           <div className="flex flex-col items-center mb-5">
             <div className="w-14 h-14 rounded-2xl bg-coral-primary flex items-center justify-center mb-3 shadow-card">
@@ -75,31 +78,36 @@ export default function RegisterPage() {
                 <path d="M26 4 C26 4 14 18 14 28 C14 35.7 19.4 42 26 42 C32.6 42 38 35.7 38 28 C38 18 26 4 26 4Z" fill="white" />
               </svg>
             </div>
-            <h1 className="text-2xl font-extrabold text-gray-900">Daftar Akun</h1>
-            <p className="text-xs text-gray-500 text-center mt-1 leading-relaxed px-4">
-              Bergabung menjaga kelestarian terumbu karang laut Buleleng bersama komunitas Pokmwas.
+            <h1 className="text-2xl font-extrabold text-gray-900">Buat Akun Baru</h1>
+            <p className="text-xs text-gray-500 text-center mt-1.5 leading-relaxed px-4 max-w-sm">
+              Daftarkan akun untuk mulai mendokumentasikan dan menganalisis kondisi terumbu karang.
             </p>
           </div>
 
           {/* Banner */}
-          <div className="relative rounded-2xl overflow-hidden mb-5 h-32 bg-[#0B6E8A] flex items-end shadow-sm">
+          <div className="relative rounded-2xl overflow-hidden mb-5 h-32 sm:h-40 bg-[#0B6E8A] flex items-end shadow-sm">
             <img
               src="/images/coral-register-banner.jpg"
-              alt="Pesisir Terumbu Karang Desa Sangsit"
+              alt="Ekosistem Terumbu Karang"
               className="absolute inset-0 w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent" />
             <div className="relative z-10 p-4">
-              <p className="text-white text-[11px] font-semibold tracking-wider drop-shadow-sm">
-                🌊 AKSES LAPANGAN & PEMANTAUAN • DESA SANGSIT
+              <p className="inline-flex items-center gap-1.5 text-white text-xs font-semibold drop-shadow-sm">
+                <Waves className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                Dokumentasi &amp; Pemantauan Lapangan
               </p>
             </div>
           </div>
 
           {/* Error alert */}
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3 mb-4 animate-fade-in" role="alert">
-              ⚠️ {error}
+            <div
+              className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3 mb-4 animate-fade-in flex items-start gap-2"
+              role="alert"
+            >
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{error}</span>
             </div>
           )}
 
@@ -116,7 +124,7 @@ export default function RegisterPage() {
                 autoComplete="name"
                 value={form.full_name}
                 onChange={(e) => setField('full_name', e.target.value)}
-                placeholder="I Gede Sukadana"
+                placeholder="Nama lengkap Anda"
                 className={clsx('input-field', fieldErrors.full_name && 'input-error')}
                 aria-invalid={!!fieldErrors.full_name}
               />
@@ -134,7 +142,7 @@ export default function RegisterPage() {
                 autoComplete="email"
                 value={form.email}
                 onChange={(e) => setField('email', e.target.value)}
-                placeholder="nama@sangsit.id"
+                placeholder="nama@corallens.id"
                 className={clsx('input-field', fieldErrors.email && 'input-error')}
                 aria-invalid={!!fieldErrors.email}
               />
@@ -199,9 +207,9 @@ export default function RegisterPage() {
 
             {/* Info sync */}
             <div className="flex items-start gap-2 bg-blue-50 border border-blue-100 rounded-xl px-3 py-2.5">
-              <span className="text-blue-500 mt-0.5 flex-shrink-0">ℹ️</span>
+              <Info className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" aria-hidden="true" />
               <p className="text-xs text-blue-700 leading-relaxed">
-                Data akun dapat disinkronkan otomatis setelah kembali ke darat.
+                Unggahan yang tersimpan saat offline akan disinkronkan otomatis ketika koneksi tersedia.
               </p>
             </div>
 
@@ -219,7 +227,7 @@ export default function RegisterPage() {
               ) : (
                 <>
                   <UserPlus size={18} />
-                  Daftar →
+                  <span>Daftar</span>
                 </>
               )}
             </button>

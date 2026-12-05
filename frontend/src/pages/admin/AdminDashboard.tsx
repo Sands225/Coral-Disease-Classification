@@ -1,24 +1,40 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Download, Search, Upload as UploadIcon } from 'lucide-react'
-import { downloadAdminExportCsv, getAdminSummary, getAdminUploads, getImageUrl } from '../../lib/api'
+import { Download, MapPin, Search, Upload as UploadIcon } from 'lucide-react'
+import {
+  downloadAdminExportCsv,
+  getAdminSpatial,
+  getAdminSummary,
+  getAdminUploads,
+} from '../../lib/api'
 import { formatDateWITA } from '../../lib/date'
 import AdminNavbar from '../../components/AdminNavbar'
+import AuthImage from '../../components/AuthImage'
 import ClassBadge from '../../components/ClassBadge'
 import LoadingSkeleton from '../../components/LoadingSkeleton'
+import SpatialMap from '../../components/SpatialMap'
 
 export default function AdminDashboard() {
   const navigate = useNavigate()
   const [page, setPage] = useState(1)
   const [filterClass, setFilterClass] = useState('')
   const [search, setSearch] = useState('')
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
   const [exporting, setExporting] = useState(false)
 
   const handleExportCsv = async () => {
     setExporting(true)
     try {
-      await downloadAdminExportCsv()
+      await downloadAdminExportCsv({
+        predicted_class: filterClass || undefined,
+        search: search || undefined,
+        date_from: dateFrom || undefined,
+        date_to: dateTo || undefined,
+      })
+    } catch {
+      window.alert('Gagal mengekspor CSV. Silakan coba lagi.')
     } finally {
       setExporting(false)
     }
@@ -30,13 +46,26 @@ export default function AdminDashboard() {
   })
 
   const { data: uploadsData, isLoading } = useQuery({
-    queryKey: ['admin-uploads', page, filterClass, search],
+    queryKey: ['admin-uploads', page, filterClass, search, dateFrom, dateTo],
     queryFn: () =>
       getAdminUploads({
         page,
         size: 12,
         predicted_class: filterClass || undefined,
         search: search || undefined,
+        date_from: dateFrom || undefined,
+        date_to: dateTo || undefined,
+      }),
+  })
+
+  const { data: spatialData } = useQuery({
+    queryKey: ['admin-spatial', filterClass, search, dateFrom, dateTo],
+    queryFn: () =>
+      getAdminSpatial({
+        predicted_class: filterClass || undefined,
+        search: search || undefined,
+        date_from: dateFrom || undefined,
+        date_to: dateTo || undefined,
       }),
   })
 
@@ -45,15 +74,15 @@ export default function AdminDashboard() {
       <AdminNavbar />
 
       {/* Main */}
-      <main className="max-w-7xl mx-auto px-6 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-extrabold text-slate-800">Ringkasan Pemantauan Karang</h1>
             <p className="text-sm text-slate-500 mt-0.5">
-              Pemantauan kondisi terumbu karang di perairan Desa Sangsit, Buleleng
+              Pemantauan kondisi kesehatan terumbu karang secara menyeluruh
             </p>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               disabled={exporting}
@@ -72,7 +101,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* 3 Stat Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8">
           <div className="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-bold text-slate-500 uppercase">Kondisi Prima</span>
@@ -114,12 +143,12 @@ export default function AdminDashboard() {
         </div>
 
         {/* Filter & Search */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5">
           <h2 className="text-base font-bold text-slate-800">
             Foto Unggahan Terbaru ({uploadsData?.total ?? 0})
           </h2>
-          <div className="flex items-center gap-2.5">
-            <div className="relative">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2.5 w-full lg:w-auto">
+            <div className="relative w-full sm:col-span-2 lg:w-auto">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input
                 type="text"
@@ -129,24 +158,110 @@ export default function AdminDashboard() {
                   setPage(1)
                 }}
                 placeholder="Cari kode / lokasi / spot..."
-                className="pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-coral-primary"
+                className="w-full lg:w-auto pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-coral-primary"
               />
             </div>
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => {
+                setDateFrom(e.target.value)
+                setPage(1)
+              }}
+              aria-label="Dari tanggal"
+              className="w-full lg:w-auto px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-700"
+            />
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(e) => {
+                setDateTo(e.target.value)
+                setPage(1)
+              }}
+              aria-label="Sampai tanggal"
+              className="w-full lg:w-auto px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-700"
+            />
             <select
               value={filterClass}
               onChange={(e) => {
                 setFilterClass(e.target.value)
                 setPage(1)
               }}
-              className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700"
+              className="w-full sm:col-span-2 lg:w-auto px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700"
             >
               <option value="">Semua Kondisi</option>
               <option value="healthy">Sehat</option>
               <option value="bleaching">Memutih</option>
               <option value="dead">Mati</option>
+              <option value="no_detection">Tidak Terdeteksi</option>
             </select>
           </div>
         </div>
+
+        {/* Spatial Map & Site Trends */}
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
+          <div className="lg:col-span-2 bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-coral-primary" />
+                <h3 className="text-sm font-bold text-slate-800">
+                  Peta Sebaran Spasial ({spatialData?.points.length ?? 0} Titik GPS)
+                </h3>
+              </div>
+              <span className="text-[11px] text-slate-400">Data Koordinat GPS</span>
+            </div>
+            <SpatialMap
+              points={spatialData?.points ?? []}
+              onSelectPoint={(uploadId) => navigate(`/admin/detail/${uploadId}`)}
+            />
+          </div>
+
+          <div className="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 flex flex-col">
+            <h3 className="text-sm font-bold text-slate-800 mb-3">Ringkasan Tren per Spot</h3>
+            {!spatialData || spatialData.site_trends.length === 0 ? (
+              <div className="flex-1 flex items-center justify-center text-xs text-slate-400 py-8">
+                Belum ada data spot pada rentang filter ini.
+              </div>
+            ) : (
+              <div className="space-y-2.5 overflow-y-auto max-h-[340px] pr-1">
+                {spatialData.site_trends.map((site) => (
+                  <div
+                    key={site.site_name}
+                    className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="font-bold text-slate-800 truncate">{site.site_name}</span>
+                      <span className="text-[11px] font-semibold text-slate-500 shrink-0">
+                        {site.total} foto
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 text-[11px] mb-1.5">
+                      <span className="text-coral-healthy font-semibold">
+                        Sehat: {site.count_healthy}
+                      </span>
+                      <span className="text-coral-bleaching font-semibold">
+                        Memutih: {site.count_bleaching}
+                      </span>
+                      <span className="text-coral-dead font-semibold">
+                        Mati: {site.count_dead}
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-amber-500 rounded-full"
+                        style={{ width: `${Math.round(site.bleaching_rate * 100)}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] text-slate-400 mt-1">
+                      <span>Rasio Memutih: {(site.bleaching_rate * 100).toFixed(0)}%</span>
+                      <span>{formatDateWITA(site.latest_at)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
 
         {/* Grid */}
         {isLoading ? (
@@ -168,8 +283,8 @@ export default function AdminDashboard() {
                 className="bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-100 flex flex-col"
               >
                 <div className="relative aspect-[4/3] bg-slate-100">
-                  <img
-                    src={getImageUrl(item.id)}
+                  <AuthImage
+                    uploadId={item.id}
                     alt={item.code}
                     className="w-full h-full object-cover"
                   />
@@ -184,7 +299,7 @@ export default function AdminDashboard() {
                 </div>
                 <div className="p-4 flex-1 flex flex-col">
                   <div className="text-sm font-bold text-slate-800 truncate">
-                    {item.site_name || item.location_name || 'Desa Sangsit'}
+                    {item.site_name || item.location_name || 'Lokasi belum dicatat'}
                   </div>
                   <div className="text-[11px] text-slate-400 mt-0.5">
                     {formatDateWITA(item.created_at)}
@@ -192,7 +307,7 @@ export default function AdminDashboard() {
                   <div className="mt-auto pt-3 flex items-center justify-between border-t border-slate-100">
                     <span className="text-xs font-bold text-coral-primary">
                       {item.prediction
-                        ? `Akurasi ${(item.prediction.confidence * 100).toFixed(0)}%`
+                        ? `Keyakinan Model ${(item.prediction.confidence * 100).toFixed(0)}%`
                         : '-'}
                     </span>
                     <Link
@@ -205,6 +320,30 @@ export default function AdminDashboard() {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {uploadsData && uploadsData.pages > 1 && (
+          <div className="flex items-center justify-between pt-6">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => p - 1)}
+              className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-40 hover:bg-slate-50"
+            >
+              Sebelumnya
+            </button>
+            <span className="text-xs font-semibold text-slate-500">
+              Halaman {page} dari {uploadsData.pages}
+            </span>
+            <button
+              type="button"
+              disabled={page >= uploadsData.pages}
+              onClick={() => setPage((p) => p + 1)}
+              className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-40 hover:bg-slate-50"
+            >
+              Berikutnya
+            </button>
           </div>
         )}
       </main>

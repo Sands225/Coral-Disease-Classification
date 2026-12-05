@@ -40,15 +40,15 @@ export default function ForgotPasswordPage({ isAdmin = false }: ForgotPasswordPa
     <div
       className={
         isAdmin
-          ? 'min-h-screen bg-gradient-to-br from-coral-primary via-[#0A627C] to-coral-primary-dark flex flex-col items-center justify-center p-6'
-          : 'min-h-screen bg-coral-bg flex flex-col items-center justify-center p-5'
+          ? 'min-h-screen bg-gradient-to-br from-coral-primary via-[#0A627C] to-coral-primary-dark flex flex-col items-center justify-center p-4 sm:p-6'
+          : 'min-h-screen bg-coral-bg flex flex-col items-center justify-center p-4 sm:p-6'
       }
     >
       <div
         className={
           isAdmin
-            ? 'w-full max-w-md bg-white rounded-3xl shadow-2xl p-8'
-            : 'w-full max-w-[430px] bg-white rounded-3xl shadow-md border border-slate-100 p-6'
+            ? 'w-full sm:max-w-[500px] bg-white rounded-3xl shadow-2xl p-5 sm:p-8'
+            : 'w-full sm:max-w-[500px] bg-white rounded-3xl shadow-md border border-slate-100 p-5 sm:p-8'
         }
       >
         <Link
@@ -81,7 +81,7 @@ export default function ForgotPasswordPage({ isAdmin = false }: ForgotPasswordPa
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={isAdmin ? 'admin@sangsit.id' : 'contoh: pokmwas@sangsit.id'}
+                placeholder={isAdmin ? 'admin@corallens.id' : 'contoh: pemantau@corallens.id'}
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-coral-primary"
               />
             </div>

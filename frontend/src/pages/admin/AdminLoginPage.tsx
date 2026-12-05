@@ -21,7 +21,7 @@ export default function AdminLoginPage() {
       setToken(res.access_token)
       const me = await getMe()
       if (me.role !== 'admin') {
-        setError('Akun ini bukan Admin Desa. Gunakan halaman masuk anggota.')
+        setError('Akun ini bukan Administrator. Gunakan halaman masuk pemantau.')
         return
       }
       navigate('/admin/dashboard')
@@ -33,19 +33,19 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-coral-primary via-[#0A627C] to-coral-primary-dark flex flex-col items-center justify-center p-6">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8">
+    <div className="min-h-screen bg-gradient-to-br from-coral-primary via-[#0A627C] to-coral-primary-dark flex flex-col items-center justify-center p-4 sm:p-6">
+      <div className="w-full sm:max-w-[500px] bg-white rounded-3xl shadow-2xl p-5 sm:p-8">
         <div className="flex flex-col items-center text-center mb-6">
           <div className="w-12 h-12 rounded-2xl bg-sky-50 text-coral-primary flex items-center justify-center mb-3">
             <Droplet className="w-6 h-6" />
           </div>
-          <div className="text-lg font-extrabold text-coral-primary">Coral BHD</div>
+          <div className="text-lg font-extrabold text-coral-primary">CoralLens</div>
           <span className="mt-1 inline-block text-[11px] font-bold tracking-wider uppercase bg-sky-50 text-coral-primary px-3 py-1 rounded-full">
-            Admin Desa Sangsit
+            Portal Administrator
           </span>
           <h1 className="text-2xl font-extrabold text-slate-800 mt-4">Masuk Admin</h1>
-          <p className="text-xs italic text-slate-500 mt-1">
-            Sistem Pemantauan Terumbu Karang Desa Sangsit
+          <p className="text-xs text-slate-500 mt-1">
+            Sistem Pemantauan Kesehatan Terumbu Karang
           </p>
         </div>
 
@@ -59,7 +59,7 @@ export default function AdminLoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@sangsit.id"
+                placeholder="admin@corallens.id"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-coral-primary"
               />
             </div>
@@ -115,18 +115,18 @@ export default function AdminLoginPage() {
             to="/login"
             className="text-xs font-semibold text-coral-primary hover:underline"
           >
-            Masuk sebagai Anggota / Pemantau Lapangan →
+            Masuk sebagai Pengguna / Pemantau →
           </Link>
         </div>
 
         <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-400">
           <ShieldCheck className="w-4 h-4 text-coral-primary" />
-          AKSES TERENKRIPSI • POKMASWAS SANGSIT
+          Akses Terproteksi • Portal Administrator
         </div>
       </div>
 
       <p className="text-xs text-white/75 mt-5">
-        Hak Akses Sistem Konservasi Terumbu Karang Buleleng
+        CoralLens — Portal Manajemen Data &amp; Verifikasi
       </p>
     </div>
   )

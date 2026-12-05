@@ -1,5 +1,5 @@
 // ============================================================
-// SplashScreen — Layar sambutan Coral BHD
+// SplashScreen — Layar sambutan CoralLens
 // ============================================================
 
 import { useEffect, useState } from 'react';
@@ -47,7 +47,7 @@ export default function SplashScreen() {
         <div className="absolute top-1/3 -left-12 w-48 h-48 rounded-full bg-coral-primary-light/20" />
       </div>
 
-      <div className="relative z-10 flex flex-col items-center w-full max-w-[430px]">
+      <div className="relative z-10 flex flex-col items-center w-full max-w-sm sm:max-w-md">
         {/* Logo */}
         <div className="mb-6 flex flex-col items-center">
           <div className="w-24 h-24 rounded-full bg-white/15 flex items-center justify-center mb-2 shadow-lg">
@@ -60,16 +60,16 @@ export default function SplashScreen() {
           </div>
 
           {/* App name */}
-          <h1 className="text-4xl font-extrabold text-white tracking-tight">Coral BHD</h1>
+          <h1 className="text-4xl font-extrabold text-white tracking-tight">CoralLens</h1>
           <p className="text-white/80 text-sm font-medium mt-1">Bleached, Healthy, Dead</p>
         </div>
 
         {/* Tagline */}
         <div className="text-center mb-10">
           <p className="text-white/90 text-base font-semibold leading-snug">
-            Sistem Cerdas Pemantau Terumbu Karang
+            Platform Pemantauan Terumbu Karang
           </p>
-          <p className="text-white/60 text-xs mt-1">Desa Sangsit • Kecamatan Sawan • Buleleng</p>
+          <p className="text-white/60 text-xs mt-1">Deteksi Dini Pemutihan &amp; Klasifikasi Kondisi Karang</p>
         </div>
 
         {/* Loading dots */}
@@ -95,7 +95,7 @@ export default function SplashScreen() {
 
         {/* Footer */}
         <p className="text-white/50 text-xs mt-8 text-center font-medium tracking-wide">
-          POKMASWAS MINA SARI SEGARA
+          Sistem Analisis Kesehatan Terumbu Karang
         </p>
       </div>
     </div>
