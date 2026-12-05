@@ -6,11 +6,11 @@ from typing import AsyncGenerator, Optional
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 
 from app.core.config import settings
+from app.core.limiter import limiter
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -25,12 +25,6 @@ logger = logging.getLogger(__name__)
 # Global classifier instance (set during lifespan)
 # ---------------------------------------------------------------------------
 classifier: Optional[object] = None  # type: CoralClassifier | None
-
-
-# ---------------------------------------------------------------------------
-# Rate limiter
-# ---------------------------------------------------------------------------
-limiter = Limiter(key_func=get_remote_address)
 
 
 # ---------------------------------------------------------------------------
@@ -62,10 +56,25 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     # Initialise DB tables (development convenience; use Alembic in production)
     try:
+        from sqlalchemy import inspect, text  # noqa: PLC0415
         from app.db.database import Base, engine  # noqa: PLC0415
         import app.models  # noqa: F401, PLC0415 — register all ORM models
 
         Base.metadata.create_all(bind=engine)
+        # Ensure verification columns exist on pre-existing dev SQLite databases
+        inspector = inspect(engine)
+        if inspector.has_table("predictions"):
+            existing_cols = {c["name"] for c in inspector.get_columns("predictions")}
+            missing_ddl = {
+                "verified_class": "VARCHAR(50)",
+                "verified_by": "INTEGER",
+                "verified_at": "DATETIME",
+                "verification_note": "TEXT",
+            }
+            with engine.begin() as conn:
+                for col_name, col_type in missing_ddl.items():
+                    if col_name not in existing_cols:
+                        conn.execute(text(f"ALTER TABLE predictions ADD COLUMN {col_name} {col_type}"))
         logger.info("Database tables verified / created.")
     except Exception as exc:
         logger.error("DB initialisation error: %s", exc)
@@ -81,7 +90,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 # ---------------------------------------------------------------------------
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="Coral BHD API",
+        title="CoralLens API",
         description="Coral health classification API powered by YOLOv11.",
         version="1.0.0",
         lifespan=lifespan,

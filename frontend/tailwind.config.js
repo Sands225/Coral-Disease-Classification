@@ -31,9 +31,10 @@ export default {
         'card-hover': '0 8px 32px 0 rgba(11,110,138,0.14)',
       },
       borderRadius: {
-        'xl2': '1.25rem',
-        '2xl': '1.5rem',
-        '3xl': '2rem',
+        'xl': '0.9375rem',
+        'xl2': '1rem',
+        '2xl': '1.125rem',
+        '3xl': '1.375rem',
       },
       animation: {
         'progress': 'progress 2s ease-in-out',

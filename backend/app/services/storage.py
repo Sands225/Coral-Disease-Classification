@@ -5,7 +5,7 @@ from typing import Tuple
 
 import aiofiles
 from fastapi import HTTPException, UploadFile, status
-from PIL import Image
+from PIL import Image, ImageOps
 
 from app.core.config import settings
 
@@ -33,9 +33,9 @@ class StorageService:
     async def save_file(
         self,
         file: UploadFile,
-        upload_id: int,
+        upload_id: int | str = 0,
     ) -> Tuple[str, str, int, int | None, int | None]:
-        """Persist an uploaded image to disk.
+        """Persist an uploaded image to disk (normalizing EXIF orientation if needed).
 
         Returns:
             Tuple of (relative_image_path, original_filename, file_size, width, height)
@@ -49,18 +49,31 @@ class StorageService:
         # Read content
         await file.seek(0)
         content = await file.read()
-        file_size = len(content)
 
-        async with aiofiles.open(dest_path, "wb") as f:
-            await f.write(content)
-
-        # Measure dimensions without loading full image into RAM
+        # Normalize EXIF orientation so browser display matches inference coordinates
         width, height = None, None
         try:
             with Image.open(io.BytesIO(content)) as img:
-                width, height = img.size
+                orientation = img.getexif().get(274, 1)
+                if orientation != 1:
+                    transposed = ImageOps.exif_transpose(img)
+                    fmt = img.format or (
+                        "PNG" if ext == ".png" else "WEBP" if ext == ".webp" else "JPEG"
+                    )
+                    if fmt == "JPEG" and transposed.mode not in ("RGB", "L"):
+                        transposed = transposed.convert("RGB")
+                    buf = io.BytesIO()
+                    transposed.save(buf, format=fmt)
+                    content = buf.getvalue()
+                    width, height = transposed.size
+                else:
+                    width, height = img.size
         except Exception:
             pass
+
+        file_size = len(content)
+        async with aiofiles.open(dest_path, "wb") as f:
+            await f.write(content)
 
         return dest_path, file.filename or unique_name, file_size, width, height
 

@@ -57,15 +57,15 @@ export default function ResetPasswordPage({ isAdmin = false }: ResetPasswordPage
     <div
       className={
         isAdmin
-          ? 'min-h-screen bg-gradient-to-br from-coral-primary via-[#0A627C] to-coral-primary-dark flex flex-col items-center justify-center p-6'
-          : 'min-h-screen bg-coral-bg flex flex-col items-center justify-center p-5'
+          ? 'min-h-screen bg-gradient-to-br from-coral-primary via-[#0A627C] to-coral-primary-dark flex flex-col items-center justify-center p-4 sm:p-6'
+          : 'min-h-screen bg-coral-bg flex flex-col items-center justify-center p-4 sm:p-6'
       }
     >
       <div
         className={
           isAdmin
-            ? 'w-full max-w-md bg-white rounded-3xl shadow-2xl p-8'
-            : 'w-full max-w-[430px] bg-white rounded-3xl shadow-md border border-slate-100 p-6'
+            ? 'w-full sm:max-w-[500px] bg-white rounded-3xl shadow-2xl p-5 sm:p-8'
+            : 'w-full sm:max-w-[500px] bg-white rounded-3xl shadow-md border border-slate-100 p-5 sm:p-8'
         }
       >
         <Link

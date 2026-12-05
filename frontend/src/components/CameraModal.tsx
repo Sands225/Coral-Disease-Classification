@@ -112,7 +112,7 @@ export default function CameraModal({
       aria-modal="true"
       aria-label="Kamera Perangkat"
     >
-      <div className="w-full max-w-[430px] bg-white rounded-3xl overflow-hidden shadow-2xl">
+      <div className="w-full max-w-[430px] sm:max-w-lg bg-white rounded-3xl overflow-hidden shadow-2xl">
         <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
           <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
             <Camera className="w-4 h-4 text-coral-primary" />
@@ -158,7 +158,7 @@ export default function CameraModal({
           )}
         </div>
 
-        <div className="p-4 flex items-center justify-between gap-3 bg-white">
+        <div className="p-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 bg-white">
           <button
             type="button"
             onClick={() =>

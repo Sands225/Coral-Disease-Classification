@@ -13,20 +13,14 @@ interface BoundingBoxOverlayProps {
 }
 
 const CLASS_COLORS: Record<string, string> = {
-  Healthy: '#16A34A',
   healthy: '#16A34A',
-  Bleaching: '#D97706',
   bleaching: '#D97706',
-  Dead: '#DC2626',
   dead: '#DC2626',
 };
 
 const CLASS_LABELS: Record<string, string> = {
-  Healthy: 'Sehat',
   healthy: 'Sehat',
-  Bleaching: 'Memutih',
   bleaching: 'Memutih',
-  Dead: 'Mati',
   dead: 'Mati',
 };
 
@@ -47,33 +41,53 @@ export default function BoundingBoxOverlay({
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const displayW = img.clientWidth;
-      const displayH = img.clientHeight;
+      const boxW = img.clientWidth;
+      const boxH = img.clientHeight;
       const srcW = naturalWidth ?? img.naturalWidth;
       const srcH = naturalHeight ?? img.naturalHeight;
 
-      canvas.width = displayW;
-      canvas.height = displayH;
+      canvas.style.left = `${img.offsetLeft}px`;
+      canvas.style.top = `${img.offsetTop}px`;
+      canvas.style.width = `${boxW}px`;
+      canvas.style.height = `${boxH}px`;
+      canvas.width = boxW;
+      canvas.height = boxH;
 
-      ctx.clearRect(0, 0, displayW, displayH);
+      ctx.clearRect(0, 0, boxW, boxH);
 
-      if (!srcW || !srcH || detections.length === 0) return;
+      if (!srcW || !srcH || !boxW || !boxH || detections.length === 0) return;
 
-      // Hitung area gambar aktual (memperhitungkan object-contain letterboxing)
-      const scale = Math.min(displayW / srcW, displayH / srcH);
-      const renderedW = srcW * scale;
-      const renderedH = srcH * scale;
-      const offsetX = (displayW - renderedW) / 2;
-      const offsetY = (displayH - renderedH) / 2;
+      const objectFit = window.getComputedStyle(img).objectFit;
+      let scaleX = boxW / srcW;
+      let scaleY = boxH / srcH;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      if (objectFit === 'contain') {
+        const scale = Math.min(boxW / srcW, boxH / srcH);
+        scaleX = scale;
+        scaleY = scale;
+        offsetX = (boxW - srcW * scale) / 2;
+        offsetY = (boxH - srcH * scale) / 2;
+      } else if (objectFit === 'cover') {
+        const scale = Math.max(boxW / srcW, boxH / srcH);
+        scaleX = scale;
+        scaleY = scale;
+        offsetX = (boxW - srcW * scale) / 2;
+        offsetY = (boxH - srcH * scale) / 2;
+      }
+
+      const renderW = srcW * scaleX;
 
       detections.forEach((det) => {
-        const x = offsetX + det.x1 * scale;
-        const y = offsetY + det.y1 * scale;
-        const w = (det.x2 - det.x1) * scale;
-        const h = (det.y2 - det.y1) * scale;
+        const x = offsetX + det.x1 * scaleX;
+        const y = offsetY + det.y1 * scaleY;
+        const w = (det.x2 - det.x1) * scaleX;
+        const h = (det.y2 - det.y1) * scaleY;
 
-        const color = CLASS_COLORS[det.class_name] ?? '#6B7280';
-        const labelText = CLASS_LABELS[det.class_name] ?? det.class_name;
+        const key = (det.class_name || '').toLowerCase();
+        const color = CLASS_COLORS[key] ?? '#6B7280';
+        const labelText = CLASS_LABELS[key] ?? det.label_id ?? det.class_name;
         const confText = `${Math.round(det.confidence * 100)}%`;
         const fullLabel = `${labelText} ${confText}`;
 
@@ -87,14 +101,14 @@ export default function BoundingBoxOverlay({
         ctx.fillRect(x, y, w, h);
 
         // Draw label background
-        const fontSize = Math.max(10, Math.min(14, displayW * 0.03));
+        const fontSize = Math.max(10, Math.min(14, renderW * 0.03));
         ctx.font = `bold ${fontSize}px 'Plus Jakarta Sans', sans-serif`;
         const textMetrics = ctx.measureText(fullLabel);
         const labelW = textMetrics.width + 10;
         const labelH = fontSize + 8;
 
         // Position label above box, or below if at top
-        const labelY = y < labelH + 4 ? y + h : y - labelH - 2;
+        const labelY = y < labelH + 4 ? Math.min(y + h, boxH - labelH) : y - labelH - 2;
 
         ctx.fillStyle = color;
         ctx.beginPath();
@@ -111,20 +125,22 @@ export default function BoundingBoxOverlay({
     if (img.complete && img.naturalWidth > 0) {
       draw();
     } else {
-      img.onload = draw;
+      img.addEventListener('load', draw);
     }
 
     // Redraw on resize
     const observer = new ResizeObserver(draw);
     observer.observe(img);
-    return () => observer.disconnect();
+    return () => {
+      img.removeEventListener('load', draw);
+      observer.disconnect();
+    };
   }, [imageRef, detections, naturalWidth, naturalHeight]);
 
   return (
     <canvas
       ref={canvasRef}
-      className="absolute inset-0 pointer-events-none"
-      style={{ width: '100%', height: '100%' }}
+      className="absolute pointer-events-none"
       aria-hidden="true"
     />
   );

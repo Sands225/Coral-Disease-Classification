@@ -1,0 +1,18 @@
+{
+  "name": "CoralLens — Pemantau Terumbu Karang",
+  "short_name": "CoralLens",
+  "description": "CoralLens — Sistem Analisis Kesehatan Terumbu Karang",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F0F9FF",
+  "theme_color": "#0B6E8A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

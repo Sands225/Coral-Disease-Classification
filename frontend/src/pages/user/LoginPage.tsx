@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, LogIn } from 'lucide-react';
+import { AlertTriangle, Camera, Eye, EyeOff, LogIn, Waves } from 'lucide-react';
 import { login } from '../../lib/api';
 import { setToken } from '../../lib/auth';
 import { getUserRole } from '../../lib/auth';
@@ -47,16 +47,17 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-coral-bg flex flex-col items-center justify-start pb-10">
-      <div className="w-full max-w-[430px] flex flex-col min-h-screen">
+    <div className="min-h-screen bg-coral-bg flex flex-col items-center justify-start md:justify-center md:py-10 md:px-6">
+      <div className="w-full md:max-w-[540px] flex flex-col min-h-screen md:min-h-0 bg-white md:rounded-3xl md:shadow-xl md:border md:border-slate-100 md:overflow-hidden">
         {/* Top badge */}
-        <div className="bg-coral-primary text-white text-center py-2 px-4">
-          <p className="text-xs font-semibold tracking-wider">
-            🌊 MODE LAPANGAN SANGSIT • Siap Catat Data
+        <div className="bg-coral-primary text-white text-center py-2.5 px-4">
+          <p className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold tracking-wide">
+            <Waves className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            Sistem Analisis Kesehatan Terumbu Karang
           </p>
         </div>
 
-        <div className="flex-1 px-5 pt-8 pb-6 flex flex-col">
+        <div className="flex-1 px-4 sm:px-6 md:px-8 pt-6 md:pt-8 pb-6 flex flex-col">
           {/* Logo + judul */}
           <div className="flex flex-col items-center mb-6">
             <div className="w-16 h-16 rounded-2xl bg-coral-primary flex items-center justify-center mb-3 shadow-card">
@@ -64,35 +65,39 @@ export default function LoginPage() {
                 <path d="M26 4 C26 4 14 18 14 28 C14 35.7 19.4 42 26 42 C32.6 42 38 35.7 38 28 C38 18 26 4 26 4Z" fill="white" fillOpacity="0.95" />
               </svg>
             </div>
-            <h1 className="text-2xl font-extrabold text-gray-900">Masuk Akun</h1>
-            <p className="text-xs text-gray-500 text-center mt-1 leading-relaxed">
-              Coral BHD Desa Sangsit •{' '}
-              <span className="text-coral-primary font-medium">Gotong royong jaga karang pesisir kita</span>
+            <h1 className="text-2xl font-extrabold text-gray-900">Masuk ke CoralLens</h1>
+            <p className="text-xs text-gray-500 text-center mt-1.5 leading-relaxed max-w-sm">
+              Akses ruang kerja untuk mendokumentasikan dan menganalisis kondisi terumbu karang.
             </p>
           </div>
 
           {/* Banner */}
-          <div className="relative rounded-2xl overflow-hidden mb-6 h-36 bg-[#0B6E8A] flex items-end shadow-sm">
+          <div className="relative rounded-2xl overflow-hidden mb-6 h-36 sm:h-44 bg-[#0B6E8A] flex items-end shadow-sm">
             <img
               src="/images/coral-banner.jpg"
-              alt="Terumbu Karang Buleleng"
+              alt="Terumbu Karang Bawah Air"
               className="absolute inset-0 w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/25 to-transparent" />
             <div className="relative z-10 p-4">
-              <p className="text-white text-xs font-semibold tracking-wide drop-shadow-sm">
-                📸 POKMASWAS & PEMANTAU TERUMBU BULELENG
+              <p className="inline-flex items-center gap-1.5 text-white text-xs font-semibold tracking-wide drop-shadow-sm">
+                <Camera className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                Deteksi Berbasis Citra
               </p>
-              <p className="text-white/85 text-[10px] mt-0.5">
-                Laut Desa Sangsit, Kec. Sawan
+              <p className="text-white/85 text-[11px] mt-0.5">
+                Klasifikasi otomatis kondisi sehat, memutih, dan mati
               </p>
             </div>
           </div>
 
           {/* Error alert */}
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3 mb-4 animate-fade-in" role="alert">
-              ⚠️ {error}
+            <div
+              className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3 mb-4 animate-fade-in flex items-start gap-2"
+              role="alert"
+            >
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{error}</span>
             </div>
           )}
 
@@ -109,7 +114,7 @@ export default function LoginPage() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setFieldErrors((p) => ({ ...p, email: '' })); }}
-                placeholder="contoh: pokmwas@sangsit.id"
+                placeholder="contoh: pemantau@corallens.id"
                 className={clsx('input-field', fieldErrors.email && 'input-error')}
                 aria-describedby={fieldErrors.email ? 'email-error' : 'email-hint'}
                 aria-invalid={!!fieldErrors.email}
@@ -118,7 +123,7 @@ export default function LoginPage() {
                 <p id="email-error" className="text-red-500 text-xs mt-1">{fieldErrors.email}</p>
               ) : (
                 <p id="email-hint" className="text-gray-400 text-xs mt-1">
-                  Gunakan email yang terdaftar pada kelompok nelayan / pemantau
+                  Masukkan email yang terdaftar pada akun Anda.
                 </p>
               )}
             </div>
@@ -175,7 +180,7 @@ export default function LoginPage() {
               ) : (
                 <>
                   <LogIn size={18} />
-                  Masuk →
+                  <span>Masuk</span>
                 </>
               )}
             </button>
@@ -191,7 +196,7 @@ export default function LoginPage() {
 
           {/* Admin link */}
           <p className="text-center text-xs text-gray-400 mt-2">
-            Admin desa?{' '}
+            Administrator?{' '}
             <Link to="/admin/login" className="text-gray-500 hover:underline">
               Masuk Admin
             </Link>
@@ -200,9 +205,8 @@ export default function LoginPage() {
 
         {/* Bottom badge */}
         <div className="bg-gray-100 text-gray-500 text-center py-3 px-4 mt-auto">
-          <p className="text-[10px] font-medium tracking-wide leading-relaxed">
-            INISIATIF SWAKELOLA MASYARAKAT BAHARI DESA SANGSIT
-            <br />KEC. SAWAN, BULELENG
+          <p className="text-[11px] font-medium text-gray-500">
+            CoralLens — Klasifikasi Bleached, Healthy &amp; Dead
           </p>
         </div>
       </div>

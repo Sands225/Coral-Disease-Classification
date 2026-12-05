@@ -42,7 +42,7 @@ export default function UserProfileMenu() {
             </div>
             <div className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 text-coral-primary text-[11px] font-semibold">
               <Shield className="w-3 h-3" />
-              {user?.role === 'admin' ? 'Admin Pokmaswas' : 'Pemantau Lapangan'}
+              {user?.role === 'admin' ? 'Administrator' : 'Pemantau Lapangan'}
             </div>
           </div>
 

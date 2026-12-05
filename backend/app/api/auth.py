@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.deps import get_current_user, get_db
+from app.core.limiter import limiter
 from app.core.security import create_access_token, decode_token, hash_password, verify_password
 from app.models.user import User
 from app.schemas.user import (
@@ -41,6 +42,7 @@ def register(payload: UserCreate, db: Session = Depends(get_db)) -> UserResponse
 
 
 @router.post("/login", response_model=Token)
+@limiter.limit(settings.RATE_LIMIT_LOGIN)
 def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)) -> Token:
     """Authenticate and return a JWT access token."""
     user = db.query(User).filter(User.email == payload.email).first()

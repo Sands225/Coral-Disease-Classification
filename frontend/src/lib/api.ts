@@ -9,7 +9,10 @@ import {
   TokenResponse,
   Upload,
   UploadDetail,
+  UploadSaveData,
+  PredictionVerifyData,
   PaginatedUploads,
+  SpatialOverviewResponse,
   Summary,
   AdminUploadFilter,
 } from './types';
@@ -175,8 +178,8 @@ export async function analyzeUpload(formData: FormData): Promise<UploadDetail> {
   return normalizeUpload(res.data);
 }
 
-export async function saveUpload(id: number): Promise<Upload> {
-  const res = await apiClient.patch(`/uploads/${id}/save`, {});
+export async function saveUpload(id: number, payload: UploadSaveData = {}): Promise<UploadDetail> {
+  const res = await apiClient.patch(`/uploads/${id}/save`, payload);
   return normalizeUpload(res.data);
 }
 
@@ -190,7 +193,7 @@ export async function getMyUploads(page = 1, size = 10): Promise<PaginatedUpload
     prediction: u.prediction
       ? normalizePrediction(u.prediction)
       : u.predicted_class
-      ? {
+        ? {
           id: 0,
           predicted_class: u.predicted_class,
           confidence: u.confidence ?? 0,
@@ -201,14 +204,16 @@ export async function getMyUploads(page = 1, size = 10): Promise<PaginatedUpload
           inference_ms: 0,
           detections: [],
         }
-      : undefined,
+        : undefined,
   }));
+  const total = typeof res.data?.total === 'number' ? res.data.total : items.length;
+  const pages = typeof res.data?.pages === 'number' ? res.data.pages : Math.max(1, Math.ceil(total / size));
   return {
     items,
-    total: items.length,
-    page,
-    size,
-    pages: 1,
+    total,
+    page: res.data?.page ?? page,
+    size: res.data?.size ?? size,
+    pages,
   };
 }
 
@@ -217,9 +222,11 @@ export async function getUpload(id: number): Promise<UploadDetail> {
   return normalizeUpload(res.data);
 }
 
-export function getImageUrl(id: number): string {
-  const token = getToken();
-  return `${BASE_URL}/uploads/${id}/image?token=${token ?? ''}`;
+export async function fetchUploadImageBlob(id: number): Promise<Blob> {
+  const res = await apiClient.get(`/uploads/${id}/image`, {
+    responseType: 'blob',
+  });
+  return res.data;
 }
 
 // ============================================================
@@ -245,12 +252,14 @@ export async function getAdminUploads(filters: AdminUploadFilter = {}): Promise<
   const res = await apiClient.get('/admin/uploads', { params });
   const list = Array.isArray(res.data) ? res.data : res.data?.items || [];
   const items = list.map(normalizeUpload);
+  const total = typeof res.data?.total === 'number' ? res.data.total : items.length;
+  const pages = typeof res.data?.pages === 'number' ? res.data.pages : Math.max(1, Math.ceil(total / params.size));
   return {
     items,
-    total: items.length,
-    page: params.page,
-    size: params.size,
-    pages: 1,
+    total,
+    page: res.data?.page ?? params.page,
+    size: res.data?.size ?? params.size,
+    pages,
   };
 }
 
@@ -263,13 +272,67 @@ export async function deleteAdminUpload(id: number): Promise<void> {
   await apiClient.delete(`/admin/uploads/${id}`);
 }
 
-export function getExportUrl(): string {
-  const token = getToken();
-  return `${BASE_URL}/admin/export.csv?token=${token ?? ''}`;
+export async function verifyAdminUpload(
+  id: number,
+  payload: PredictionVerifyData
+): Promise<UploadDetail> {
+  const res = await apiClient.patch(`/admin/uploads/${id}/verify`, payload);
+  return normalizeUpload(res.data);
 }
 
-export async function downloadAdminExportCsv(): Promise<void> {
+export async function downloadVerifiedDatasetZip(): Promise<void> {
+  const res = await apiClient.get('/admin/dataset/export', {
+    responseType: 'blob',
+  });
+  const blob = new Blob([res.data], { type: 'application/zip' });
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', 'coral_bhd_verified_yolo.zip');
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+}
+
+export async function getAdminSpatial(
+  filters: AdminUploadFilter = {}
+): Promise<SpatialOverviewResponse> {
+  const params: Record<string, any> = {};
+  if (filters.predicted_class) params.class = filters.predicted_class;
+  if (filters.site_name) params.site_name = filters.site_name;
+  if (filters.search) params.search = filters.search;
+  if (filters.date_from) params.date_from = filters.date_from;
+  if (filters.date_to) params.date_to = filters.date_to;
+
+  const res = await apiClient.get<SpatialOverviewResponse>('/admin/spatial', { params });
+  return res.data;
+}
+
+export async function fetchAdminGradcamBlob(
+  id: number,
+  targetClass?: string
+): Promise<{ blob: Blob; method: string }> {
+  const params: Record<string, string> = {};
+  if (targetClass) params.target_class = targetClass;
+  const res = await apiClient.get(`/admin/uploads/${id}/gradcam`, {
+    params,
+    responseType: 'blob',
+  });
+  const method = (res.headers?.['x-xai-method'] as string) || 'gradcam';
+  return { blob: res.data, method };
+}
+
+export async function downloadAdminExportCsv(filters: AdminUploadFilter = {}): Promise<void> {
+  const params: Record<string, any> = {};
+  if (filters.predicted_class) params.class = filters.predicted_class;
+  if (filters.site_name) params.site_name = filters.site_name;
+  if (filters.search) params.search = filters.search;
+  if (filters.date_from) params.date_from = filters.date_from;
+  if (filters.date_to) params.date_to = filters.date_to;
+
   const res = await apiClient.get('/admin/export.csv', {
+    params,
     responseType: 'blob',
   });
   const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8;' });
