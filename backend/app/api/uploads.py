@@ -1,15 +1,19 @@
+import math
+import mimetypes
+import os
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Query, Request, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.core.deps import get_current_user, get_db, require_owner_or_admin
 from app.models.prediction import Prediction
 from app.models.upload import Upload
 from app.models.user import User
-from app.schemas.upload import UploadListItem, UploadResponse, UploadSaveRequest
+from app.schemas.upload import PaginatedUploadListResponse, UploadListItem, UploadResponse, UploadSaveRequest
 from app.services.cleanup import cleanup_old_drafts
 from app.services.code_generator import generate_upload_code
 from app.services.storage import StorageService
@@ -53,12 +57,12 @@ async def analyze(
             ),
         )
 
-    # 1. Generate a placeholder DB row to get an ID for the filename
+    # 1. Generate unique upload code before saving the file
     code = generate_upload_code(db)
 
-    # 2. Save file (validation happens inside)
+    # 2. Save file (validation & EXIF normalization happen inside)
     image_path, original_filename, file_size, width, height = await storage.save_file(
-        file, upload_id=0  # will update after commit
+        file, upload_id=code
     )
 
     # 3. Parse captured_at
@@ -95,9 +99,9 @@ async def analyze(
     db.commit()
     db.refresh(upload)
 
-    # 5. Run inference
+    # 5. Run inference off the event loop
     try:
-        result = classifier.predict(image_path)
+        result = await run_in_threadpool(classifier.predict, image_path)
     except Exception as exc:
         # Roll back and clean up file
         db.delete(upload)
@@ -177,18 +181,19 @@ def save_upload(
 # My uploads (paginated)
 # ---------------------------------------------------------------------------
 
-@router.get("/me", response_model=List[UploadListItem])
+@router.get("/me", response_model=PaginatedUploadListResponse)
 def my_uploads(
-    page: int = 1,
-    size: int = 20,
+    page: int = Query(1, ge=1),
+    size: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> List[UploadListItem]:
+) -> PaginatedUploadListResponse:
     """Return the authenticated user's uploads in reverse chronological order."""
+    base_q = db.query(Upload).filter(Upload.user_id == current_user.id)
+    total = base_q.count()
+    pages = max(1, math.ceil(total / size))
     uploads = (
-        db.query(Upload)
-        .filter(Upload.user_id == current_user.id)
-        .order_by(Upload.created_at.desc())
+        base_q.order_by(Upload.created_at.desc())
         .offset((page - 1) * size)
         .limit(size)
         .all()
@@ -211,7 +216,13 @@ def my_uploads(
                 confidence=pred.confidence if pred else None,
             )
         )
-    return items
+    return PaginatedUploadListResponse(
+        items=items,
+        total=total,
+        page=page,
+        size=size,
+        pages=pages,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -240,40 +251,18 @@ def get_upload(
 @router.get("/{upload_id}/image")
 def get_image(
     upload_id: int,
-    token: Optional[str] = None,
-    request: Request = None,  # type: ignore
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ) -> FileResponse:
-    """Stream the original uploaded image (owner or admin only)."""
-    from jose import JWTError
-    from app.core.security import decode_token
-
-    raw_token = token
-    if not raw_token and request is not None:
-        auth_header = request.headers.get("Authorization", "")
-        if auth_header.startswith("Bearer "):
-            raw_token = auth_header[7:]
-    if not raw_token:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
-
-    try:
-        payload = decode_token(raw_token)
-        user_id_str = payload.get("sub")
-        user_id = int(user_id_str)
-    except (JWTError, TypeError, ValueError):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
-
-    current_user = db.query(User).filter(User.id == user_id).first()
-    if current_user is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
-
+    """Stream the original uploaded image (owner or admin only via Bearer auth)."""
     upload = db.query(Upload).filter(Upload.id == upload_id).first()
     if upload is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Upload not found")
     if current_user.role != "admin" and upload.user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
 
-    import os
     if not os.path.exists(upload.image_path):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Image file not found on disk")
-    return FileResponse(upload.image_path, media_type="image/jpeg")
+
+    media_type, _ = mimetypes.guess_type(upload.image_path)
+    return FileResponse(upload.image_path, media_type=media_type or "image/jpeg")
