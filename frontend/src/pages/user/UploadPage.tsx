@@ -13,6 +13,7 @@ import {
   UploadCloud,
 } from 'lucide-react'
 import { analyzeUpload } from '../../lib/api'
+import { getUserRole } from '../../lib/auth'
 import { extractExifMetadata } from '../../lib/exif'
 import { compressImageFile } from '../../lib/imageUtils'
 import {
@@ -25,6 +26,7 @@ import UserProfileMenu from '../../components/UserProfileMenu'
 
 export default function UploadPage() {
   const navigate = useNavigate()
+  const isAdmin = getUserRole() === 'admin'
   const cameraInputRef = useRef<HTMLInputElement>(null)
   const galleryInputRef = useRef<HTMLInputElement>(null)
 
@@ -233,13 +235,24 @@ export default function UploadPage() {
       <div className="w-full md:max-w-4xl lg:max-w-6xl min-h-screen flex flex-col px-4 sm:px-6 py-4 sm:py-6 md:py-8">
         {/* Top Bar */}
         <header className="flex items-center justify-between mb-4">
-          <button
-            onClick={() => navigate('/history')}
-            aria-label="Riwayat"
-            className="p-2 rounded-full bg-white shadow-sm text-slate-700 hover:bg-slate-50"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
+          {isAdmin ? (
+            <button
+              onClick={() => navigate('/admin/dashboard')}
+              aria-label="Kembali ke Dashboard Admin"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white shadow-sm text-xs font-bold text-coral-primary hover:bg-sky-50 border border-slate-100 transition"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Dashboard Admin</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => navigate('/history')}
+              aria-label="Riwayat"
+              className="p-2 rounded-full bg-white shadow-sm text-slate-700 hover:bg-slate-50"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+          )}
           <h1 className="text-lg font-bold text-slate-800">Upload</h1>
           <div className="flex items-center gap-2">
             <button

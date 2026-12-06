@@ -1,4 +1,4 @@
-# Coral BHD — Bleached, Healthy, Dead
+# CoralLens — Bleached, Healthy, Dead
 
 > **Sistem Cerdas Deteksi Dini Kondisi Terumbu Karang**  
 > Dikembangkan untuk **Pokmaswas Mina Sari Segara**, Desa Sangsit, Kec. Sawan, Kabupaten Buleleng, Bali.
@@ -23,11 +23,11 @@ Aplikasi ini merupakan **alat bantu skrining awal** berbasis kecerdasan buatan (
 
 ## 📋 Tentang Project
 
-**Coral BHD (Bleached, Healthy, Dead)** adalah aplikasi web full-stack terintegrasi model *deep learning* untuk mendeteksi dan memantau kondisi kesehatan terumbu karang secara dini.
+**CoralLens (Bleached, Healthy, Dead)** adalah aplikasi web full-stack terintegrasi model *deep learning* untuk mendeteksi dan memantau kondisi kesehatan terumbu karang secara dini.
 
 Aplikasi menyediakan dua antarmuka terpisah sesuai kebutuhan pengguna:
-1. **Antarmuka Pemantau Lapangan (`user`)** — desain *mobile-first* (lebar maks `430px`) untuk anggota Pokmaswas mengambil/mengunggah foto karang bawah air, mencatat koordinat GPS, melihat hasil deteksi *bounding box* secara instan, dan menyimpan riwayat pemantauan.
-2. **Dashboard Admin Desa (`admin`)** — desain desktop untuk Admin Desa / Pokmaswas melihat ringkasan statistik, memfilter seluruh unggahan berdasarkan kondisi/lokasi/pencarian, meninjau detail deteksi per foto, mencetak laporan, menghapus data, serta mengekspor laporan ke CSV.
+1. **Antarmuka Pemantau Lapangan (`user`)** — desain responsif (*mobile-first*) untuk anggota Pokmaswas mengambil foto langsung melalui kamera perangkat (*WebRTC*), mengunggah dari galeri (dengan kompresi otomatis & ekstraksi GPS/EXIF), mengantrekan unggahan saat *offline* (sinkronisasi otomatis saat kembali *online*), melihat hasil deteksi *bounding box* secara instan, mengelola profil & reset kata sandi, serta menyimpan riwayat pemantauan.
+2. **Dashboard Admin Desa (`admin`)** — desain desktop untuk Admin Desa / Pokmaswas melihat ringkasan statistik, peta sebaran lokasi (*SpatialMap*), memfilter seluruh unggahan berdasarkan kondisi/lokasi/kode/spot, meninjau detail deteksi per foto (lengkap dengan nama pelapor & timestamp WITA/UTC+8), mencetak laporan, menghapus data dengan modal konfirmasi, mengekspor laporan ke CSV, serta mengelola & mereset kata sandi akun pengguna.
 
 ### Kelas Kondisi Karang
 
@@ -41,10 +41,10 @@ Aplikasi menyediakan dua antarmuka terpisah sesuai kebutuhan pengguna:
 
 ## 🤖 Model AI & Catatan Teknis
 
-- **Arsitektur**: **YOLOv11n** (*Object Detection*, Ultralytics YOLO11 nano)
-- **Framework**: PyTorch (`ultralytics`)
+- **Arsitektur**: **YOLOv11s / YOLOv11n** (*Object Detection*, Ultralytics YOLO11 — file produksi `yolo11s_marjan_best.onnx`)
+- **Framework**: ONNX Runtime (`onnxruntime`) via Ultralytics & PyTorch
 - **Dataset**: Roboflow — [Marjan Detection v7](https://universe.roboflow.com/maha-bil6y/marjan-detection/dataset/7) (10.285 gambar setelah augmentasi)
-- **Input Inferensi**: `640 × 640` px (berjalan di CPU, dimuat sekali saat startup melalui FastAPI `lifespan`)
+- **Input Inferensi**: `640 × 640` px, `conf=0.10`, `iou=0.7` (berjalan di CPU, dimuat sekali saat startup melalui FastAPI `lifespan`)
 - **Output**: Daftar *bounding box* (`x1, y1, x2, y2`), `confidence`, dan kelas per koloni terdeteksi.
 - Detail riset model dapat dibaca di [docs/MODEL_NOTES.md](docs/MODEL_NOTES.md).
 
@@ -66,10 +66,10 @@ File bobot model ONNX **tidak disertakan di repository**. Sebelum menjalankan fi
 |---------|-----------|
 | **Frontend** | React 18, Vite 6, TypeScript, Tailwind CSS |
 | **State & Routing** | TanStack Query v5, React Router v6, Axios, Lucide Icons |
-| **Backend** | Python 3.11+, FastAPI, Pydantic v2, Uvicorn |
+| **Backend** | Python 3.11–3.14, FastAPI, Pydantic v2, Uvicorn |
 | **Database & ORM** | SQLAlchemy 2.0, Alembic (SQLite untuk dev, siap migrasi ke PostgreSQL) |
-| **Autentikasi & Keamanan** | JWT (`python-jose`), Bcrypt (`passlib`), Rate Limiting (`slowapi`), validasi *magic bytes* file upload |
-| **AI / ML Inference** | Ultralytics YOLOv11n, PyTorch, Pillow |
+| **Autentikasi & Keamanan** | JWT (`python-jose`), Bcrypt (`bcrypt`), Rate Limiting (`slowapi`), isolasi portal lupa/reset sandi, validasi *magic bytes* file upload |
+| **AI / ML Inference** | Ultralytics YOLO11 (`task="detect"`), ONNX Runtime, PyTorch, Pillow |
 | **Infrastruktur** | Docker, Docker Compose, Nginx |
 
 ### Struktur Direktori
@@ -93,13 +93,15 @@ Coral-Disease-Classification/
 │  ├─ Dockerfile
 │  └─ requirements.txt
 ├─ frontend/
+│  ├─ public/images/          # Aset banner terumbu karang lokal
 │  ├─ src/
-│  │  ├─ components/          # BoundingBoxOverlay, ClassBadge, LoadingSkeleton
+│  │  ├─ components/          # AdminNavbar, AuthImage, BoundingBoxOverlay, CameraModal, ClassBadge, LoadingSkeleton, SpatialMap, UserProfileMenu
 │  │  ├─ hooks/               # Custom hooks (useAuth)
-│  │  ├─ lib/                 # Axios client, auth helper, TypeScript types
+│  │  ├─ lib/                 # Axios client, auth helper, date (WITA), exif, imageUtils, offlineQueue, types
 │  │  ├─ pages/
+│  │  │  ├─ auth/             # ForgotPasswordPage, ResetPasswordPage (isolasi role user/admin)
 │  │  │  ├─ user/             # Splash, Login, Register, Upload, Result, History
-│  │  │  └─ admin/            # AdminLogin, AdminDashboard, AdminDetail
+│  │  │  └─ admin/            # AdminLogin, AdminDashboard, AdminDetail, AdminUsers
 │  │  ├─ routes/              # ProtectedRoute (role guard)
 │  │  ├─ App.tsx
 │  │  └─ main.tsx
@@ -225,23 +227,27 @@ pytest tests/ -v
 | **Auth** | `POST` | `/auth/register` | Publik | Pendaftaran akun baru (role `user`) |
 | **Auth** | `POST` | `/auth/login` | Publik | Login dan mendapatkan JWT token *(rate limit 5/menit)* |
 | **Auth** | `GET` | `/auth/me` | Login | Profil pengguna yang sedang aktif |
+| **Auth** | `POST` | `/auth/forgot-password` | Publik | Verifikasi email sesuai portal (`user`/`admin`) & terbitkan reset token |
+| **Auth** | `POST` | `/auth/reset-password` | Publik | Reset kata sandi menggunakan reset token yang valid |
 | **Upload** | `POST` | `/uploads/analyze` | Login | Unggah foto + jalankan inferensi YOLO (status awal `draft`) |
 | **Upload** | `PATCH` | `/uploads/{id}/save` | Pemilik | Simpan hasil deteksi dari `draft` ke `saved` |
 | **Upload** | `GET` | `/uploads/me` | Login | Riwayat unggahan milik user (paginasi) |
 | **Upload** | `GET` | `/uploads/{id}` | Pemilik / Admin | Detail unggahan dan hasil deteksi |
 | **Upload** | `GET` | `/uploads/{id}/image` | Pemilik / Admin | Akses file gambar terproteksi |
 | **Admin** | `GET` | `/admin/summary` | Admin | Statistik agregat (total & jumlah per kelas) |
-| **Admin** | `GET` | `/admin/uploads` | Admin | Daftar seluruh unggahan (filter, cari, sort, paginasi) |
+| **Admin** | `GET` | `/admin/uploads` | Admin | Daftar seluruh unggahan (filter, cari kode/lokasi/spot, sort, paginasi) |
 | **Admin** | `GET` | `/admin/uploads/{id}` | Admin | Detail lengkap unggahan |
 | **Admin** | `DELETE` | `/admin/uploads/{id}` | Admin | Hapus data unggahan beserta file gambar |
 | **Admin** | `GET` | `/admin/export.csv` | Admin | Unduh laporan CSV seluruh data |
+| **Admin** | `GET` | `/admin/users` | Admin | Daftar akun pemantau (`user`) |
+| **Admin** | `PATCH` | `/admin/users/{id}/reset-password` | Admin | Reset kata sandi akun `user` oleh admin |
 | **System** | `GET` | `/health` | Publik | Status server & ketersediaan model AI |
 
 ---
 
 ## 🔒 Fitur Keamanan
 
-- Password di-hash menggunakan **bcrypt** (`passlib`).
+- Password di-hash menggunakan **bcrypt** (`bcrypt`).
 - Autentikasi berbasis **JWT** dengan masa berlaku 24 jam.
 - **Rate limiting** pada endpoint login (`5/minute` per IP).
 - Validasi upload memeriksa **ekstensi, ukuran maksimal 10 MB, dan *magic bytes*** (JPEG, PNG, WebP).
