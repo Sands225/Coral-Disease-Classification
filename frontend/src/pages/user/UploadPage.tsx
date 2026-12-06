@@ -22,6 +22,7 @@ import {
   syncOfflineUploads,
 } from '../../lib/offlineQueue'
 import CameraModal from '../../components/CameraModal'
+import ThemeToggle from '../../components/ThemeToggle'
 import UserProfileMenu from '../../components/UserProfileMenu'
 
 export default function UploadPage() {
@@ -255,6 +256,7 @@ export default function UploadPage() {
           )}
           <h1 className="text-lg font-bold text-slate-800">Upload</h1>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <button
               onClick={() => navigate('/history')}
               title="Riwayat Deteksi"

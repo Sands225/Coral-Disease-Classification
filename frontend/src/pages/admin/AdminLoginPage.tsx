@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Droplet, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react'
 import { getMe, login } from '../../lib/api'
 import { setToken } from '../../lib/auth'
+import ThemeToggle from '../../components/ThemeToggle'
 
 export default function AdminLoginPage() {
   const navigate = useNavigate()
@@ -34,7 +35,10 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-coral-primary via-[#0A627C] to-coral-primary-dark flex flex-col items-center justify-center p-4 sm:p-6">
-      <div className="w-full sm:max-w-[500px] bg-white rounded-3xl shadow-2xl p-5 sm:p-8">
+      <div className="relative w-full sm:max-w-[500px] bg-white rounded-3xl shadow-2xl p-5 sm:p-8">
+        <div className="absolute top-4 right-4 sm:top-5 sm:right-5">
+          <ThemeToggle />
+        </div>
         <div className="flex flex-col items-center text-center mb-6">
           <div className="w-12 h-12 rounded-2xl bg-sky-50 text-coral-primary flex items-center justify-center mb-3">
             <Droplet className="w-6 h-6" />

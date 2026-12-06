@@ -9,6 +9,7 @@ import { login } from '../../lib/api';
 import { setToken } from '../../lib/auth';
 import { getUserRole } from '../../lib/auth';
 import { getErrorMessage } from '../../lib/api';
+import ThemeToggle from '../../components/ThemeToggle';
 import clsx from 'clsx';
 
 export default function LoginPage() {
@@ -57,7 +58,10 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div className="flex-1 px-4 sm:px-6 md:px-8 pt-6 md:pt-8 pb-6 flex flex-col">
+        <div className="flex-1 px-4 sm:px-6 md:px-8 pt-6 md:pt-8 pb-6 flex flex-col relative">
+          <div className="absolute top-4 right-4 sm:right-6">
+            <ThemeToggle />
+          </div>
           {/* Logo + judul */}
           <div className="flex flex-col items-center mb-6">
             <div className="w-16 h-16 rounded-2xl bg-coral-primary flex items-center justify-center mb-3 shadow-card">

@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Droplet, LogOut, User as UserIcon } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
+import ThemeToggle from './ThemeToggle'
 
 const LAST_DETAIL_KEY = 'coral_bhd_last_admin_detail_id'
 
@@ -76,7 +77,8 @@ export default function AdminNavbar({ detailId }: AdminNavbarProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <ThemeToggle />
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-full bg-coral-primary text-white flex items-center justify-center shrink-0">
               <UserIcon className="w-4 h-4" />

@@ -7,6 +7,7 @@ import { formatDateWITA } from '../../lib/date'
 import AuthImage from '../../components/AuthImage'
 import ClassBadge from '../../components/ClassBadge'
 import LoadingSkeleton from '../../components/LoadingSkeleton'
+import ThemeToggle from '../../components/ThemeToggle'
 
 export default function HistoryPage() {
   const navigate = useNavigate()
@@ -28,13 +29,16 @@ export default function HistoryPage() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <h1 className="text-lg font-bold text-slate-800">Riwayat Deteksi</h1>
-          <button
-            onClick={() => navigate('/upload')}
-            className="p-2 rounded-full bg-coral-primary text-white shadow-sm"
-            title="Unggah Baru"
-          >
-            <Plus className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <button
+              onClick={() => navigate('/upload')}
+              className="p-2 rounded-full bg-coral-primary text-white shadow-sm"
+              title="Unggah Baru"
+            >
+              <Plus className="w-5 h-5" />
+            </button>
+          </div>
         </header>
 
         {isLoading ? (

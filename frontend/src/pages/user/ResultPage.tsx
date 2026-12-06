@@ -7,6 +7,7 @@ import { UploadDetail } from '../../lib/types'
 import AuthImage from '../../components/AuthImage'
 import BoundingBoxOverlay from '../../components/BoundingBoxOverlay'
 import LoadingSkeleton from '../../components/LoadingSkeleton'
+import ThemeToggle from '../../components/ThemeToggle'
 import UserProfileMenu from '../../components/UserProfileMenu'
 
 function getRecommendation(predictedClass?: string): string {
@@ -118,7 +119,10 @@ export default function ResultPage() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <h1 className="text-lg font-bold text-slate-800">Result</h1>
-          <UserProfileMenu />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <UserProfileMenu />
+          </div>
         </header>
 
         {/* Status & Location */}

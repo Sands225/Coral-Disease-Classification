@@ -7,6 +7,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, Eye, EyeOff, Info, ShieldCheck, UserPlus, Waves } from 'lucide-react';
 import { register, login, getErrorMessage } from '../../lib/api';
 import { setToken } from '../../lib/auth';
+import ThemeToggle from '../../components/ThemeToggle';
 import clsx from 'clsx';
 
 export default function RegisterPage() {
@@ -70,7 +71,10 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        <div className="flex-1 px-4 sm:px-6 md:px-8 pt-6 md:pt-8 pb-6 flex flex-col">
+        <div className="flex-1 px-4 sm:px-6 md:px-8 pt-6 md:pt-8 pb-6 flex flex-col relative">
+          <div className="absolute top-4 right-4 sm:right-6">
+            <ThemeToggle />
+          </div>
           {/* Logo + judul */}
           <div className="flex flex-col items-center mb-5">
             <div className="w-14 h-14 rounded-2xl bg-coral-primary flex items-center justify-center mb-3 shadow-card">

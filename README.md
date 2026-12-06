@@ -25,9 +25,9 @@ Aplikasi ini merupakan **alat bantu skrining awal** berbasis kecerdasan buatan (
 
 **CoralLens (Bleached, Healthy, Dead)** adalah aplikasi web full-stack terintegrasi model *deep learning* untuk mendeteksi dan memantau kondisi kesehatan terumbu karang secara dini.
 
-Aplikasi menyediakan dua antarmuka terpisah sesuai kebutuhan pengguna:
-1. **Antarmuka Pemantau Lapangan (`user`)** — desain responsif (*mobile-first*) untuk anggota Pokmaswas mengambil foto langsung melalui kamera perangkat (*WebRTC*), mengunggah dari galeri (dengan kompresi otomatis & ekstraksi GPS/EXIF), mengantrekan unggahan saat *offline* (sinkronisasi otomatis saat kembali *online*), melihat hasil deteksi *bounding box* secara instan, mengelola profil & reset kata sandi, serta menyimpan riwayat pemantauan.
-2. **Dashboard Admin Desa (`admin`)** — desain desktop untuk Admin Desa / Pokmaswas melihat ringkasan statistik, peta sebaran lokasi (*SpatialMap*), memfilter seluruh unggahan berdasarkan kondisi/lokasi/kode/spot, meninjau detail deteksi per foto (lengkap dengan nama pelapor & timestamp WITA/UTC+8), mencetak laporan, menghapus data dengan modal konfirmasi, mengekspor laporan ke CSV, serta mengelola & mereset kata sandi akun pengguna.
+Aplikasi menyediakan dua antarmuka terpisah sesuai kebutuhan pengguna, lengkap dengan fitur **Light Mode & Dark Mode** (*theme toggle* yang tersimpan otomatis di `localStorage`):
+1. **Antarmuka Pemantau Lapangan (`user`)** — desain responsif (*mobile-first*) untuk anggota Pokmaswas mengambil foto langsung melalui kamera perangkat (*WebRTC*), mengunggah dari galeri (dengan kompresi otomatis & ekstraksi GPS/EXIF), mengantrekan unggahan saat *offline* (sinkronisasi otomatis saat kembali *online*), melihat hasil deteksi *bounding box* secara instan, mengganti tema terang/gelap, mengelola profil & reset kata sandi, serta menyimpan riwayat pemantauan.
+2. **Dashboard Admin Desa (`admin`)** — desain desktop untuk Admin Desa / Pokmaswas melihat ringkasan statistik, peta sebaran lokasi (*SpatialMap*), memfilter seluruh unggahan berdasarkan kondisi/lokasi/kode/spot, meninjau detail deteksi per foto (lengkap dengan nama pelapor & timestamp WITA/UTC+8), mencetak laporan, menghapus data dengan modal konfirmasi, mengekspor laporan ke CSV, mengganti tema terang/gelap, serta mengelola & mereset kata sandi akun pengguna.
 
 ### Kelas Kondisi Karang
 
@@ -95,8 +95,8 @@ Coral-Disease-Classification/
 ├─ frontend/
 │  ├─ public/images/          # Aset banner terumbu karang lokal
 │  ├─ src/
-│  │  ├─ components/          # AdminNavbar, AuthImage, BoundingBoxOverlay, CameraModal, ClassBadge, LoadingSkeleton, SpatialMap, UserProfileMenu
-│  │  ├─ hooks/               # Custom hooks (useAuth)
+│  │  ├─ components/          # AdminNavbar, AuthImage, BoundingBoxOverlay, CameraModal, ClassBadge, LoadingSkeleton, SpatialMap, ThemeToggle, UserProfileMenu
+│  │  ├─ hooks/               # Custom hooks (useAuth, useTheme)
 │  │  ├─ lib/                 # Axios client, auth helper, date (WITA), exif, imageUtils, offlineQueue, types
 │  │  ├─ pages/
 │  │  │  ├─ auth/             # ForgotPasswordPage, ResetPasswordPage (isolasi role user/admin)
